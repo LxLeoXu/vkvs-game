@@ -5,7 +5,7 @@ namespace Breakwater.Combat
     public sealed class CarrierController : MonoBehaviour
     {
         public CombatUnit unit;
-        public int hangarLevel=1, aircraftCapacity=8, battleSquadronLimit=6;
+        public int hangarLevel=1, aircraftCapacity=8;
         public List<SquadronController> squadrons=new List<SquadronController>();
         public int ActiveSquadrons => squadrons.FindAll(s=>!s.Docked && s.Leader).Count;
         public bool Assign(SquadronController squad)

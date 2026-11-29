@@ -1,0 +1,272 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 0
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 1
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 2
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 1
+    m_PVRDenoiserTypeIndirect: 1
+    m_PVRDenoiserTypeAO: 1
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 1
+    m_PVRFilteringGaussRadiusAO: 1
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &1000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1001}
+  - component: {fileID: 1002}
+  m_Layer: 0
+  m_Name: CombatGameSystems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a407928719ed47fc93e3e2de119a0001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  assets:
+  - {fileID: 6692950569494118388, guid: accd2ec9608fe694886a3b74abab13a8, type: 3}
+  - {fileID: 8383859960018323697, guid: 01b081b3aea65f1448290fbae4096a09, type: 3}
+  - {fileID: 5841653691712276556, guid: c7c55945a53c5dd4c949979d8cce59a1, type: 3}
+  - {fileID: 3516657131843216473, guid: 8c7e2bf42641cf14bbaaf1ed171bbc3e, type: 3}
+  - {fileID: 8116778613755486323, guid: 1e008f2c911530a4b89cfaa8b0145099, type: 3}
+  - {fileID: 1366741982883230822, guid: 405d1c0722ed151448a927d382b00290, type: 3}
+  - {fileID: 5553152611475105594, guid: 188d8cdefbc60c247809e921e2ec5168, type: 3}
+  - {fileID: 4688527415492297389, guid: 6b183e3ddd1e65c41b519e3356a41c4e, type: 3}
+  - {fileID: 2824319135650390413, guid: b4e41a4f99a54be40bde2dcb0e4ce5c5, type: 3}
+  - {fileID: 712419422228228065, guid: 5879c00a7ae27554e9baeae4402a2446, type: 3}
+  - {fileID: 8492174285880849289, guid: c6ac81ac81bdd6b44aac0759febb3b75, type: 3}
+  - {fileID: 2007411705076437561, guid: 9219225df116c3a48952878f62df1dc5, type: 3}
+  - {fileID: 1853914816904964995, guid: 87164c5c1bfee4f4993c992904509bf2, type: 3}
+  - {fileID: 1358531950286952383, guid: 3d43eb6f7982f0d44a04ac94b40f6075, type: 3}
+  - {fileID: 8512676497706301466, guid: 07a5d4ca6bfa5ba488abd7f6ac108038, type: 3}
+  - {fileID: 7702608567910220992, guid: 2fb07fada08e7db438dceaeca77fa78c, type: 3}
+  - {fileID: 7980881222668846839, guid: ac817ff1c3867c047a748738c252d093, type: 3}
+  - {fileID: 5590756032744925944, guid: 0f86ac290c914074dbee379dddd80c4b, type: 3}
+  - {fileID: 7808245709188452416, guid: d5b4384834622c2448be824986fe3838, type: 3}
+  - {fileID: 9044309656772611326, guid: 31acbaffddc84064292bd8b7f1301626, type: 3}
+  - {fileID: 7386647563913345001, guid: 0695ecadeaa66e441a93584b09af120a, type: 3}
+  - {fileID: 5409512061530232736, guid: 318ef3d0ff8d10e408e1ce5b1278b3df, type: 3}
+  - {fileID: 8658175766348320216, guid: 0909e425551c57e4b9b605d29f8875e4, type: 3}
+  - {fileID: 5700520127675175996, guid: 9ff9f29eec4dcfb499092bd22c1af0e5, type: 3}
+  - {fileID: 3949640024741626766, guid: 4d2375f79debc1b4197437c10d0a513f, type: 3}
+  - {fileID: 6642004367049011279, guid: 71ea80aa4aca5904493c84803f4935af, type: 3}
+  - {fileID: 5112280447901012624, guid: 35b664b3e34848e42ae0e13c39728c06, type: 3}
+  - {fileID: 909070808150786217, guid: e3cce316e275f7841a1cea7589b1ec49, type: 3}
+  - {fileID: 2922663790326573677, guid: 86684f854124f4b40a4a60f51e1f4058, type: 3}
+  - {fileID: 5430157056788594202, guid: 4fa9538d780411a47994d3b633f81292, type: 3}
+  - {fileID: 2048389405572449929, guid: 18e385f9a504c09499913c85b8c35cd3, type: 3}
+  oceanShader: {fileID: 4800000, guid: e5eb991cb1a94438bf2218c01a7a8001, type: 3}
+  battleship:
+    type: 4
+    health: 650
+    speed: 9
+    turnSpeed: 32
+    range: 86
+    cooldown: 2.8
+    damage: 42
+    radius: 10
+  destroyer:
+    type: 2
+    health: 340
+    speed: 15
+    turnSpeed: 60
+    range: 72
+    cooldown: 1.8
+    damage: 22
+    radius: 7
+  cruiser:
+    type: 3
+    health: 440
+    speed: 12
+    turnSpeed: 45
+    range: 80
+    cooldown: 2.2
+    damage: 30
+    radius: 8
+  carrierStats:
+    type: 5
+    health: 800
+    speed: 8
+    turnSpeed: 27
+    range: 55
+    cooldown: 3
+    damage: 14
+    radius: 12
+  aircraftTypes:
+  - type: 6
+    health: 135
+    speed: 29
+    turnSpeed: 115
+    range: 55
+    cooldown: 1.1
+    damage: 13
+    radius: 3
+  - type: 6
+    health: 100
+    speed: 36
+    turnSpeed: 140
+    range: 50
+    cooldown: 0.8
+    damage: 10
+    radius: 3
+  - type: 6
+    health: 190
+    speed: 23
+    turnSpeed: 85
+    range: 68
+    cooldown: 2.5
+    damage: 32
+    radius: 4
+  controlled: {fileID: 0}
+  alpha: {fileID: 0}
+  activeSquad: {fileID: 0}
+  battleSquadronLimit: 6
+  carrier: {fileID: 0}
+  cameraRig: {fileID: 0}
+  formation: 0
+  notice: Select your fleet. Right-click water to move. Enemies wait to the north.
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1001}

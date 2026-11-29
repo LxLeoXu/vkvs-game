@@ -22,6 +22,9 @@ namespace Breakwater.Combat
         public readonly List<CombatUnit> selection=new List<CombatUnit>();
         public CombatUnit controlled;
         public SquadronController alpha;
+        public SquadronController activeSquad;
+        [Range(1,6)] public int battleSquadronLimit=6;
+        public int ActiveSquadrons => units.FindAll(u=>u.squadron&&u==u.squadron.Leader&&!u.squadron.Docked).Count;
         public CarrierController carrier;
         public CombatCameraManager cameraRig;
         public int formation;
@@ -36,7 +39,6 @@ namespace Breakwater.Combat
         Vector2 pressPosition;
         bool pressQueued, releaseQueued;
         string pendingCommand="";
-        int aircraftType;
         readonly string[] formationNames={"Line","Column","Wedge","Defensive"};
         readonly string[] aircraftNames={"Multirole","Interceptor","Strike"};
         public Camera View => cameraRig.view;
@@ -68,13 +70,19 @@ namespace Breakwater.Combat
             Spawn("Sentinel", "BW_Ship_Eclipse_Cruiser", cruiser,new Vector3(-70,0,-110),false,26);
             var home=Spawn("Horizon", "BW_Ship_Horizon_Carrier",carrierStats,new Vector3(30,0,-130),false,38);
             carrier=home.gameObject.AddComponent<CarrierController>();carrier.unit=home;
-            alpha=new GameObject("Squadron Alpha").AddComponent<SquadronController>();
-            for(int i=0;i<2;i++)
+            string[] squadNames={"Alpha","Bravo","Charlie","Delta"};
+            foreach(var squadName in squadNames)
             {
-                var fighter=Spawn("Alpha-"+(i+1),"BW_Air_Skyray_Fighter",aircraftTypes[0],home.transform.position+Vector3.up*15,false,10);
-                fighter.squadron=alpha;fighter.order=UnitOrder.Docked;alpha.aircraft.Add(fighter);fighter.gameObject.SetActive(false);
+                var squad=new GameObject("Squadron "+squadName).AddComponent<SquadronController>();
+                squad.squadronId=squadName.ToLowerInvariant();squad.displayName=squadName;
+                for(int i=0;i<2;i++)
+                {
+                    var fighter=Spawn(squadName+"-"+(i+1),"BW_Air_Skyray_Fighter",aircraftTypes[0],home.transform.position+Vector3.up*15,false,10);
+                    fighter.squadron=squad;fighter.order=UnitOrder.Docked;squad.aircraft.Add(fighter);fighter.gameObject.SetActive(false);
+                }
+                carrier.Assign(squad);
             }
-            carrier.Assign(alpha);
+            alpha=carrier.squadrons[0];activeSquad=alpha;
             Spawn("Raider One","BW_Ship_Neonwake_Cruiser",cruiser,new Vector3(-45,0,140),true,26);
             Spawn("Raider Two","BW_Ship_Deepcurrent_Destroyer",destroyer,new Vector3(55,0,165),true,23);
             var boundary=Line("Battlefield boundary",friendlyMat,.35f,5);
@@ -130,7 +138,7 @@ namespace Breakwater.Combat
         void Update()
         {
             HandleInput();
-            alpha.Tick();
+            foreach(var squad in carrier.squadrons)squad.Tick();
             foreach(var u in units)u.Tick(Time.deltaTime);
             selection.RemoveAll(u=>!u||!u.Alive);
             foreach(var u in units)if(u.ring)u.ring.enabled=u.Alive&&!u.Docked&&IsSelected(u);
@@ -144,6 +152,7 @@ namespace Breakwater.Combat
             if(!u||u.enemy)return;
             if(u.squadron)u=u.squadron.Leader;
             if(u&&u.Alive&&!selection.Contains(u))selection.Add(u);
+            if(u&&u.squadron)activeSquad=u.squadron;
         }
         public void SelectFleet()
         {selection.Clear();foreach(var u in units)if(u.Alive&&!u.enemy&&!u.Air)selection.Add(u);}
@@ -170,8 +179,8 @@ namespace Breakwater.Combat
             if(CombatInput.Down(Key.F))EnterDirect();
             if(CombatInput.Down(Key.Escape)){pendingCommand="";selecting=false;}
             if(CombatInput.Down(Key.Tab)&&!controlled)SelectFleet();
-            if(CombatInput.Down(Key.L))alpha.Launch();
-            if(CombatInput.Down(Key.R))alpha.Return();
+            if(CombatInput.Down(Key.L))activeSquad.Launch();
+            if(CombatInput.Down(Key.R))activeSquad.Return();
             if(controlled)
             {if(CombatInput.RightDown&&!PointerOnUI){var hit=Pick();controlled.target=hit&&hit.enemy?hit:null;}return;}
             for(int i=1;i<=9;i++)if(CombatInput.Down((Key)((int)Key.Digit1+i-1)))
@@ -221,9 +230,9 @@ namespace Breakwater.Combat
         }
         public bool ChangeAircraftType(int index)
         {
-            if(!alpha.Docked||index<0||index>=aircraftTypes.Length)return false;
-            aircraftType=index;foreach(var a in alpha.aircraft)if(a.Alive){a.stats=aircraftTypes[index];a.health=a.stats.health;}
-            notice="Alpha equipped: "+aircraftNames[index]+". Temporary shared fighter model.";return true;
+            if(!activeSquad||!activeSquad.Leader||!activeSquad.Docked||index<0||index>=aircraftTypes.Length)return false;
+            activeSquad.aircraftType=index;foreach(var a in activeSquad.aircraft)if(a.Alive){float condition=a.health/a.stats.health;a.stats=aircraftTypes[index];a.health=a.stats.health*condition;}
+            notice=activeSquad.displayName+" equipped: "+aircraftNames[index]+". Temporary shared fighter model.";return true;
         }
     }
 }

@@ -7,6 +7,7 @@ namespace Breakwater.Combat
         public string squadronId = "alpha", displayName = "Squadron Alpha";
         public List<CombatUnit> aircraft = new List<CombatUnit>();
         public CarrierController home;
+        public int aircraftType;
         public UnitOrder order = UnitOrder.Docked;
         public string wingmanOrder = "FOLLOW";
         public Vector3 goal;
@@ -58,13 +59,16 @@ namespace Breakwater.Combat
         }
         public void Launch()
         {
-            if(!Docked || !home || !home.unit.Alive || !Leader || home.ActiveSquadrons>=home.battleSquadronLimit)return;
+            if(!Docked || !home || !home.unit.Alive || !Leader)return;
+            if(Leader.game.ActiveSquadrons>=Leader.game.battleSquadronLimit)
+            {Leader.game.notice="Battle squadron limit reached.";return;}
             order=UnitOrder.Moving;
+            float lane=(home.squadrons.IndexOf(this)-1.5f)*22;
             for(int i=0;i<aircraft.Count;i++)if(aircraft[i].Alive)
             {
                 var a=aircraft[i];a.order=UnitOrder.Idle;a.gameObject.SetActive(true);
-                a.transform.position=home.unit.transform.position+new Vector3(i*12,15,25+i*12);
-                a.Command(UnitOrder.Moving,home.unit.transform.position+new Vector3(i*12,15,70));
+                a.transform.position=home.unit.transform.position+new Vector3(lane+i*12,15,25+i*12);
+                a.Command(UnitOrder.Moving,home.unit.transform.position+new Vector3(lane+i*12,15,70));
             }
         }
         public void Return()

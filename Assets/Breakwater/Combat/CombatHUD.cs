@@ -9,7 +9,7 @@ namespace Breakwater.Combat
         bool saveGroup;
         void OnGUI()
         {
-            if(!cameraRig||!alpha)return;
+            if(!cameraRig||!activeSquad)return;
             if(panel==null)
             {
                 panel=new Texture2D(1,1);panel.SetPixel(0,0,new Color(.025f,.06f,.09f,.98f));panel.Apply();
@@ -41,22 +41,22 @@ namespace Breakwater.Combat
             if(GUI.Button(new Rect(1252,173,155,32),"RTS [Space]",button))EnterRTS();
             if(GUI.Button(new Rect(1415,173,165,32),"Direct [F]",button))EnterDirect();
             if(GUI.Button(new Rect(1252,213,155,32),"Fleet [Tab]",button)){EnterRTS();SelectFleet();}
-            if(GUI.Button(new Rect(1415,213,165,32),"Select Alpha",button)){EnterRTS();Select(alpha.Leader);}
+            if(GUI.Button(new Rect(1415,213,165,32),"Next squad",button)){EnterRTS();activeSquad=carrier.squadrons[(carrier.squadrons.IndexOf(activeSquad)+1)%carrier.squadrons.Count];Select(activeSquad.Leader);}
             GUI.enabled=!controlled;
             string[] cmds={"Move","Attack","Defend","Patrol"};for(int i=0;i<4;i++)if(GUI.Button(new Rect(1252+(i%2)*163,255+(i/2)*38,155,32),cmds[i],button))pendingCommand=cmds[i];
             if(GUI.Button(new Rect(1252,333,328,30),"Stop / hold position",button))foreach(var u in selection){if(u.squadron)u.squadron.Command(UnitOrder.Idle,u.transform.position);else u.Command(UnitOrder.Idle,u.transform.position);}
             GUI.Label(new Rect(1252,370,330,25),"Formation",small);
             formation=GUI.SelectionGrid(new Rect(1252,397,328,62),formation,formationNames,2,button);GUI.enabled=true;
-            GUI.Label(new Rect(1252,470,330,28),"ALPHA / "+alpha.AliveCount+" aircraft",heading);
-            GUI.Label(new Rect(1252,502,330,44),alpha.order+"  |  Wingman: "+alpha.wingmanOrder+"\nHangar L1: 4 squadrons | Battle cap: 6",small);
-            GUI.enabled=alpha.Docked&&carrier.unit.Alive&&alpha.Leader;
-            if(GUI.Button(new Rect(1252,552,155,32),"Launch [L]",button))alpha.Launch();
-            GUI.enabled=!alpha.Docked&&carrier.unit.Alive;
-            if(GUI.Button(new Rect(1415,552,165,32),"Return [R]",button))alpha.Return();
-            GUI.enabled=alpha.Docked;
-            int next=GUI.SelectionGrid(new Rect(1252,592,328,30),aircraftType,aircraftNames,3,small);if(next!=aircraftType)ChangeAircraftType(next);GUI.enabled=true;
+            GUI.Label(new Rect(1252,470,330,28),activeSquad.displayName.ToUpperInvariant()+" / "+activeSquad.AliveCount+" aircraft",heading);
+            GUI.Label(new Rect(1252,502,330,44),activeSquad.order+"  |  Wingman: "+activeSquad.wingmanOrder+"\nAirborne: "+ActiveSquadrons+" / "+battleSquadronLimit+" | Hangar: "+carrier.squadrons.Count+" / 4",small);
+            GUI.enabled=activeSquad.Docked&&carrier.unit.Alive&&activeSquad.Leader;
+            if(GUI.Button(new Rect(1252,552,155,32),"Launch [L]",button))activeSquad.Launch();
+            GUI.enabled=!activeSquad.Docked&&carrier.unit.Alive;
+            if(GUI.Button(new Rect(1415,552,165,32),"Return [R]",button))activeSquad.Return();
+            GUI.enabled=activeSquad.Docked;
+            int next=GUI.SelectionGrid(new Rect(1252,592,328,30),activeSquad.aircraftType,aircraftNames,3,button);if(next!=activeSquad.aircraftType)ChangeAircraftType(next);GUI.enabled=true;
             string[] wings={"FOLLOW","DEFEND","ATTACK"};for(int i=0;i<3;i++)if(GUI.Button(new Rect(1252+i*110,633,105,30),wings[i],small))
-            {alpha.wingmanOrder=wings[i];if(controlled)alpha.target=controlled.target;}
+            {activeSquad.wingmanOrder=wings[i];if(controlled&&controlled.squadron==activeSquad)activeSquad.target=controlled.target;}
             int enemies=units.FindAll(u=>u.enemy&&u.Alive).Count;
             int friends=units.FindAll(u=>!u.enemy&&u.Alive&&!u.Docked).Count;
             GUI.Label(new Rect(1252,679,330,28),enemies==0?"VICTORY — all enemies defeated":friends==0?"DEFEAT — no active units":"Enemies remaining: "+enemies,text);
@@ -76,3 +76,4 @@ namespace Breakwater.Combat
         }
     }
 }
+

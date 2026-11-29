@@ -12,7 +12,25 @@ namespace Breakwater.Combat
         public IEnumerator SmokeTests()
         {
             Testing=true;
-            Check(units.Count==9 && alpha.aircraft.Count==2,"five player ships, two fighters, two enemies");
+            Check(units.Count==15 && carrier.squadrons.Count==4 && carrier.squadrons.TrueForAll(s=>s.aircraft.Count==2),"five player ships, four two-aircraft squads, two enemies");
+            activeSquad=carrier.squadrons[1];
+            Check(ChangeAircraftType(2)&&alpha.aircraftType==0&&activeSquad.aircraftType==2,"independent squadron loadouts");
+            activeSquad.Leader.health=activeSquad.Leader.stats.health*.5f;
+            ChangeAircraftType(1);
+            Check(Mathf.Approximately(activeSquad.Leader.health/activeSquad.Leader.stats.health,.5f),"loadout change preserves damage ratio");
+            activeSquad.Launch();
+            battleSquadronLimit=1;alpha.Launch();
+            Check(alpha.Docked&&ActiveSquadrons==1,"battle cap blocks extra launch");
+            battleSquadronLimit=6;alpha.Launch();
+            Check(ActiveSquadrons==2,"multiple simultaneous squads");
+            alpha.Command(UnitOrder.Defending,new Vector3(-80,15,-60));
+            activeSquad.Command(UnitOrder.Patrol,new Vector3(80,15,-60));
+            Check(alpha.order==UnitOrder.Defending&&activeSquad.order==UnitOrder.Patrol&&alpha.goal!=activeSquad.goal,"independent squadron commands");
+            alpha.Return();activeSquad.Return();
+            float multiDeadline=Time.time+40;
+            while(ActiveSquadrons>0&&Time.time<multiDeadline)yield return null;
+            Check(ActiveSquadrons==0,"simultaneous squadron returns");
+            activeSquad=alpha;
             SelectFleet();Check(selection.Count==5,"fleet selection");
             UseGroup(1,true);selection.Clear();UseGroup(1,false);
             Check(selection.Count==5,"saved fleet group recall");
