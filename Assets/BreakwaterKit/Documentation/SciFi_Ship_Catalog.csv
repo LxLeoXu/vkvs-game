@@ -1,0 +1,5 @@
+Asset,Class,Description,Render_Meshes,Triangles,Width_m,Height_m,Length_m
+BW_Ship_Obsidian_Battleship,Battleship,Heavy cyan-lit command battleship,10,1720,15.8,15.44,66.0
+BW_Ship_Aurora_Battleship,Battleship,Violet reactor battleship with outrigger pods,10,2224,18.5,14.08,60.0
+BW_Ship_Neonwake_Cruiser,Cruiser,Fast cyan-lit stealth cruiser,10,1240,10.5,11.02,45.22
+BW_Ship_Eclipse_Cruiser,Cruiser,Amber-lit angular reconnaissance cruiser,9,1340,12.4,10.44,49.02

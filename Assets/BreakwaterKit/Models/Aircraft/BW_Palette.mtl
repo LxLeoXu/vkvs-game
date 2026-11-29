@@ -1,0 +1,148 @@
+# Original Breakwater palette (original game-independent art)
+newmtl Navy
+Ka 0.000 0.000 0.000
+Kd 0.1529 0.2471 0.3294
+Ks 0.180 0.180 0.180
+Ns 30.0
+illum 2
+
+newmtl DeepNavy
+Ka 0.000 0.000 0.000
+Kd 0.0824 0.1686 0.2314
+Ks 0.120 0.120 0.120
+Ns 30.0
+illum 2
+
+newmtl Slate
+Ka 0.000 0.000 0.000
+Kd 0.3255 0.4353 0.4863
+Ks 0.350 0.350 0.350
+Ns 30.0
+illum 2
+
+newmtl Steel
+Ka 0.000 0.000 0.000
+Kd 0.5412 0.6431 0.6784
+Ks 0.350 0.350 0.350
+Ns 30.0
+illum 2
+
+newmtl LightSteel
+Ka 0.000 0.000 0.000
+Kd 0.7137 0.8039 0.8157
+Ks 0.400 0.400 0.400
+Ns 30.0
+illum 2
+
+newmtl White
+Ka 0.000 0.000 0.000
+Kd 0.8667 0.9098 0.8902
+Ks 0.500 0.500 0.500
+Ns 30.0
+illum 2
+
+newmtl Deck
+Ka 0.000 0.000 0.000
+Kd 0.3882 0.4784 0.4745
+Ks 0.320 0.320 0.320
+Ns 30.0
+illum 2
+
+newmtl DarkDeck
+Ka 0.000 0.000 0.000
+Kd 0.2314 0.3255 0.3647
+Ks 0.200 0.200 0.200
+Ns 30.0
+illum 2
+
+newmtl Glass
+Ka 0.000 0.000 0.000
+Kd 0.1059 0.6471 0.6471
+Ks 0.300 0.300 0.300
+Ns 30.0
+illum 2
+
+newmtl DarkGlass
+Ka 0.000 0.000 0.000
+Kd 0.1059 0.3373 0.4196
+Ks 0.350 0.350 0.350
+Ns 30.0
+illum 2
+
+newmtl Yellow
+Ka 0.000 0.000 0.000
+Kd 0.9098 0.7255 0.3333
+Ks 0.300 0.300 0.300
+Ns 30.0
+illum 2
+
+newmtl Orange
+Ka 0.000 0.000 0.000
+Kd 0.8039 0.4431 0.2980
+Ks 0.200 0.200 0.200
+Ns 30.0
+illum 2
+
+newmtl Red
+Ka 0.000 0.000 0.000
+Kd 0.7294 0.3961 0.3569
+Ks 0.200 0.200 0.200
+Ns 30.0
+illum 2
+
+newmtl Grass
+Ka 0.000 0.000 0.000
+Kd 0.3569 0.5333 0.4549
+Ks 0.200 0.200 0.200
+Ns 30.0
+illum 2
+
+newmtl Beach
+Ka 0.000 0.000 0.000
+Kd 0.8275 0.7294 0.5255
+Ks 0.120 0.120 0.120
+Ns 30.0
+illum 2
+
+newmtl Rock
+Ka 0.000 0.000 0.000
+Kd 0.4588 0.5294 0.4863
+Ks 0.100 0.100 0.100
+Ns 30.0
+illum 2
+
+newmtl Concrete
+Ka 0.000 0.000 0.000
+Kd 0.6314 0.6745 0.6431
+Ks 0.200 0.200 0.200
+Ns 30.0
+illum 2
+
+newmtl ConcreteDark
+Ka 0.000 0.000 0.000
+Kd 0.4431 0.4863 0.4784
+Ks 0.200 0.200 0.200
+Ns 30.0
+illum 2
+
+newmtl Water
+Ka 0.000 0.000 0.000
+Kd 0.2039 0.4824 0.5412
+Ks 0.150 0.150 0.150
+Ns 30.0
+illum 2
+
+newmtl Foam
+Ka 0.000 0.000 0.000
+Kd 0.6118 0.8039 0.8157
+Ks 0.150 0.150 0.150
+Ns 30.0
+illum 2
+
+newmtl Shadow
+Ka 0.000 0.000 0.000
+Kd 0.1490 0.2039 0.2392
+Ks 0.100 0.100 0.100
+Ns 30.0
+illum 2
+
