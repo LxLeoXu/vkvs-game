@@ -17,6 +17,8 @@ namespace Breakwater.Combat
                 text=new GUIStyle(GUI.skin.label){fontSize=17,wordWrap=true};small=new GUIStyle(text){fontSize=14};button=new GUIStyle(GUI.skin.button){fontSize=16};
             }
             GUI.matrix=Matrix4x4.identity;
+            DrawAttackLabel();
+            if(campaignMode) DrawIslandLabels();
             foreach(var u in units)
             {
                 if(!u.Alive||u.Docked)continue;
@@ -35,9 +37,10 @@ namespace Breakwater.Combat
             }
             GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(Screen.width/1600f,Screen.height/900f,1));
             GUI.DrawTexture(new Rect(1232,0,368,900),panel);GUI.DrawTexture(new Rect(0,837,1232,63),panel);
-            GUI.Label(new Rect(1252,18,335,32),"BREAKWATER / COMBAT",heading);
+            if(!campaignMode)GUI.Label(new Rect(1252,18,335,32),"BREAKWATER / COMBAT",heading);
+            if(campaignMode){DrawCommandDashboard();return;}
             GUI.Label(new Rect(1252,55,330,28),controlled?(controlled.Air?"DIRECT FLIGHT":"DIRECT SHIP"):"RTS COMMAND",text);
-            GUI.Label(new Rect(1252,87,330,80),controlled?controlled.name+"  |  "+controlled.stats.type+"\nHP "+Mathf.CeilToInt(controlled.health)+" / "+controlled.stats.health+"\nTarget: "+(controlled.target?controlled.target.name:"none"):"Selected: "+selection.Count+"\n"+(selection.Count>0?selection[0].name+"  |  "+selection[0].order:"Click or drag to select"),text);
+            GUI.Label(new Rect(1252,87,330,80),controlled?controlled.DisplayName+"  |  "+controlled.stats.type+"\nHP "+Mathf.CeilToInt(controlled.health)+" / "+controlled.stats.health+"\nTarget: "+(controlled.target?controlled.target.DisplayName:"none"):"Selected: "+selection.Count+"\n"+(selection.Count>0?selection[0].DisplayName+"  |  "+selection[0].order:"Click or drag to select"),text);
             if(GUI.Button(new Rect(1252,173,155,32),"RTS [Space]",button))EnterRTS();
             if(GUI.Button(new Rect(1415,173,165,32),"Direct [F]",button))EnterDirect();
             if(GUI.Button(new Rect(1252,213,155,32),"Fleet [Tab]",button)){EnterRTS();SelectFleet();}
@@ -59,12 +62,12 @@ namespace Breakwater.Combat
             {activeSquad.wingmanOrder=wings[i];if(controlled&&controlled.squadron==activeSquad)activeSquad.target=controlled.target;}
             int enemies=units.FindAll(u=>u.enemy&&u.Alive).Count;
             int friends=units.FindAll(u=>!u.enemy&&u.Alive&&!u.Docked).Count;
-            GUI.Label(new Rect(1252,679,330,28),enemies==0?"VICTORY — all enemies defeated":friends==0?"DEFEAT — no active units":"Enemies remaining: "+enemies,text);
+            GUI.Label(new Rect(1252,679,330,28),campaignMode?"Supplies "+campaign.supplies+" / Alloy "+campaign.alloy:enemies==0?"VICTORY — all enemies defeated":friends==0?"DEFEAT — no active units":"Enemies remaining: "+enemies,text);
             GUI.Label(new Rect(1252,715,330,42),pendingCommand!=""?"Click battlefield: "+pendingCommand+" (Esc cancels)":notice,small);
             saveGroup=GUI.Toggle(new Rect(1252,757,328,22),saveGroup,"Assign selection to group");
             for(int i=1;i<=9;i++)if(GUI.Button(new Rect(1252+(i-1)*36,782,32,25),i.ToString(),button)){UseGroup(i,saveGroup);saveGroup=false;}
             if(GUI.Button(new Rect(1252,814,328,34),"Restart test battle",button))RestartBattle();
-            GUI.Label(new Rect(22,847,1200,45),"RTS: WASD camera · wheel zoom · right-click order · Shift add · Shift+1–9 save group · 1–9 recall\nDirect: W/S speed · A/D turn · right-click target · hold left mouse fire · Space RTS",small);
+            GUI.Label(new Rect(22,847,1200,45),"RTS: mouse edge camera · wheel zoom · right-click order · Shift add · Shift+1–9 save group · 1–9 recall\nDirect: W/S speed · A/D turn · right-click target · hold left mouse fire · Space RTS",small);
         }
         public void RestartBattle()
         {
@@ -76,4 +79,3 @@ namespace Breakwater.Combat
         }
     }
 }
-

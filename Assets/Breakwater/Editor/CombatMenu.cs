@@ -14,7 +14,7 @@ public static class BreakwaterCombatMenu
     public static void Test()
     {
         var game=Object.FindFirstObjectByType<CombatGameManager>();
-        if(!EditorApplication.isPlaying||!game){Debug.LogWarning("Open Combat Prototype and press Play first.");return;}
+        if(!EditorApplication.isPlaying||!game||game.campaignMode){Debug.LogWarning("Open Combat Prototype and press Play first. Tests cannot run in the campaign.");return;}
         if(!game.Testing)game.StartCoroutine(game.SmokeTests());
     }
 }
