@@ -4,7 +4,7 @@ namespace Breakwater.Skirmish
 {
     public sealed partial class NavalRTS
     {
-        static readonly Vector3 AirfieldPosition=new Vector3(0,0,180);
+        static readonly Vector3 AirfieldPosition=new Vector3(0,0,180)*MapSpacing;
         const float CaptureRadius=245,CaptureSeconds=20;
         RTSActor airfield;
         float airfieldCapture;

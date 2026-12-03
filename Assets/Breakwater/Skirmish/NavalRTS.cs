@@ -24,7 +24,9 @@ namespace Breakwater.Skirmish
     {
         public GameObject[] assets;
         public Shader oceanShader;
-        public const float Limit=900;
+        // Spread map landmarks apart while keeping buildings and local base layouts unchanged.
+        public const float MapSpacing=1.5f;
+        public const float Limit=900*MapSpacing;
         public readonly List<RTSActor> actors=new List<RTSActor>();
         public readonly List<RTSActor> selected=new List<RTSActor>();
         public readonly RTSTeam[] teams={new RTSTeam(),new RTSTeam()};
@@ -95,7 +97,7 @@ namespace Breakwater.Skirmish
             LoadMenuSettings();
             foreach(var asset in assets)if(asset)models[asset.name]=asset;
             CreateWorld();
-            teams[0].home=new Vector3(-580,0,-230);teams[1].home=new Vector3(580,0,230);
+            teams[0].home=new Vector3(-580,0,-230)*MapSpacing;teams[1].home=new Vector3(580,0,230)*MapSpacing;
             for(int t=0;t<2;t++)
             {
                 var h=teams[t].home;float sign=t==0?1:-1;

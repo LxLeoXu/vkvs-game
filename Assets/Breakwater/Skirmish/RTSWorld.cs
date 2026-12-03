@@ -27,7 +27,7 @@ namespace Breakwater.Skirmish
             if(water.HasProperty("_Shallow"))water.SetColor("_Shallow",new Color(.10f,.37f,.40f));
             Shape("Ocean",PrimitiveType.Plane,new Vector3(0,-1,0),Vector3.one*650,water);
             var light=new GameObject("Sun").AddComponent<Light>();light.type=LightType.Directional;light.intensity=1.25f;light.color=new Color(1,.93f,.81f);light.shadows=LightShadows.Soft;light.shadowStrength=.7f;light.transform.rotation=Quaternion.Euler(48,-35,0);RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.48f,.64f,.75f);RenderSettings.ambientEquatorColor=new Color(.3f,.39f,.43f);RenderSettings.ambientGroundColor=new Color(.17f,.22f,.24f);
-            foreach(var p in new[]{new Vector3(-800,0,-580),new Vector3(800,0,580),AirfieldPosition,new Vector3(0,0,-550),new Vector3(-370,0,480),new Vector3(370,0,-480)})
+            foreach(var p in new[]{new Vector3(-800,0,-580)*MapSpacing,new Vector3(800,0,580)*MapSpacing,AirfieldPosition,new Vector3(0,0,-550)*MapSpacing,new Vector3(-370,0,480)*MapSpacing,new Vector3(370,0,-480)*MapSpacing})
             {
                 bool airfieldIsland=p==AirfieldPosition;
                 rocks.Add(new RockIsland{center=p,radius=airfieldIsland?160:65});
@@ -35,7 +35,7 @@ namespace Breakwater.Skirmish
             }
             foreach(var p in new[]{new Vector3(-430,0,-430),new Vector3(430,0,430),new Vector3(-300,0,0),new Vector3(180,0,-100),new Vector3(-650,0,250),new Vector3(650,0,-250)})
             {
-                var field=new OreField{position=p};field.root=new GameObject("Floating ore field");ore.Add(field);
+                var field=new OreField{position=p*MapSpacing};field.root=new GameObject("Floating ore field");ore.Add(field);
                 CreateResourceVisual(field,ore.Count);
             }
             view=new GameObject("RTS camera").AddComponent<Camera>();view.orthographic=true;view.orthographicSize=zoom;view.nearClipPlane=.3f;view.farClipPlane=6000;
