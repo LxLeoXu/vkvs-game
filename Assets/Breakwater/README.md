@@ -10,13 +10,14 @@ Destroy the rival construction yard and all its shipyards to win. Losing your ow
 
 ## Build and produce
 
-- Select a structure from the right-hand **STRUCTURES** sidebar. Credits are charged immediately and construction takes time.
-- When construction is ready, press **Place completed structure**, then click a clear site near your existing buildings. The footprint previews whether the site is legal. Right-click or Esc cancels placement without losing the completed structure.
-- Place a shipyard, then use **SHIPS** to build harvesters and combat ships. Ship production and structure construction have separate queues, each holding five orders.
+- Select a structure from **STRUCTURES**, then click a clear site near a completed friendly building. Credits are charged only on valid placement. Right-click or Esc cancels the preview for free.
+- Placed sites build on the map with scaffolding and progress bars. Up to five sites can construct at once. They can be attacked and provide no services, vision, power, or technology unlocks until complete. Low power halves construction speed.
+- Select an unfinished building to cancel it and refund the unbuilt portion. Completed refineries receive their free harvester when fleet and launch space permit.
+- Complete a shipyard, then use **SHIPS** to produce vessels in its five-order queue.
 - Select a shipyard and right-click water, or use **Set rally point**, to direct new ships.
 - Cancelling an order refunds its paid cost. Ready ships wait if launch space is blocked.
 - Power plants produce 100 power. Refineries, shipyards, radar, tech centers and defenses consume it. Low power halves production speed and disables coastal batteries.
-- Radar unlocks the tech center; the tech center unlocks cruisers and battleships.
+- Radar provides extended vision. The tech center can be built without radar and unlocks cruisers and battleships.
 - A new refinery includes a harvester when fleet space and launch space permit. Fleet limit: 40 ships.
 - Select a building to toggle paid repairs or sell it for half price. Construction yards cannot be sold. Damaged ships near a friendly shipyard automatically repair for two credits per 18 HP per second; this applies to both teams.
 
@@ -31,7 +32,7 @@ The rival pays the same construction/unit prices and uses the same harvesters, f
 - repairs damaged buildings and withdraws badly damaged ships toward its shipyard;
 - launches attack groups and targets exposed harvesters and production buildings when encountered.
 
-The commander knows the opposing starting base location, and the minimap currently reveals both teams. Full fog of war, campaigns, multiplayer, aircraft, and skirmish saving are not implemented in this new mode.
+The commander knows the opposing starting base location and obeys shared vision when targeting ships. Campaigns, multiplayer, and skirmish saving are not implemented in this mode.
 
 ## Interface and controls
 
@@ -72,4 +73,18 @@ The skirmish uses layered procedural island coastlines, sand, rocky slopes, vege
 
 ## Fog of war
 
-Enemy buildings remain visible, but enemy ships are hidden outside shared team vision, including their minimap dots, health bars, wakes, click targets, and attack markers. Combat ships reveal 180 units, harvesters 110, and buildings 150. A powered radar reveals 450; low power reduces it to 150. Both teams obey the same sight rules. Lost ship targets are pursued only to their last observed position. The world and minimap display a live fog mask; leaving an area hides ships again. Selected radar stations display their current vision radius. Vision regression assertions cover boundaries, radar power, destruction, and hidden-target combat.
+Enemy buildings remain visible, but enemy ships are hidden outside shared team vision, including their minimap dots, health bars, wakes, click targets, and attack markers. Combat ships reveal 180 units, harvesters 110, and buildings 150. A powered radar reveals 900; low power reduces it to 150. Both teams obey the same sight rules. Lost ship targets are pursued only to their last observed position. The world and minimap display a live fog mask; leaving an area hides ships again. Selected radar stations display their current vision radius. Vision regression assertions cover boundaries, radar power, destruction, and hidden-target combat.
+
+## Aircraft carrier
+
+Aircraft carriers are available in the skirmish shipyard after building a Tech Center (900 credits, 45 seconds). They have 850 hull, speed 16, and 320 strike range. Each automatic strike launches three aircraft for 50 damage each on arrival, followed by a return to the carrier. Aircraft fly at 150 units per second. Strikes have a 6-second cooldown and wait for the previous flight to return. Aircraft are automated strike effects, not separately selectable or targetable units; they do not grant scouting vision. Losing sight of a target cancels its strike, and losing the carrier removes its aircraft. Enemy production uses the same unlock and cost.
+
+## Combat effects
+
+Gun and aircraft impacts produce flashes, sparks, and smoke. Destroyed ships leave a temporary sinking, listing visual hull and expanding water wake; buildings collapse with debris and a larger smoke cloud. Wrecks have no gameplay colliders and expire automatically. Effects pause with the menu and respect visibility; at most 48 effect groups remain active.
+
+## Capturable airfield
+
+The enlarged central island at (0, 180) contains a permanent airfield with a runway, hangars, and control tower. It starts unclaimed, without a preassigned defending fleet; either team must sail there to claim it. While neutral it grants no vision and launches no strikes. Keep an armed ship inside the 245-unit capture ring for 20 seconds without opposing combat ships present to capture it. Both teams can capture it repeatedly; contested progress pauses and unattended progress decays. Right-clicking the airfield sends ships toward its capture zone. Ownership is shown by the ring, roof stripes, minimap marker, and HUD status.
+
+The owner receives self-powered, automatic 480-range aircraft strikes (150 damage per three-plane sortie, 8-second cooldown, previous flight must return) and 480 vision. It cannot be built, sold, destroyed, or used to extend building placement. Aircraft in flight are removed on ownership change. The enemy commander sends attack groups toward an unclaimed or player-owned airfield to claim it. Victory still requires destroying the enemy construction yard and shipyards.

@@ -27,12 +27,13 @@ namespace Breakwater.Skirmish
             if(water.HasProperty("_Shallow"))water.SetColor("_Shallow",new Color(.10f,.37f,.40f));
             Shape("Ocean",PrimitiveType.Plane,new Vector3(0,-1,0),Vector3.one*650,water);
             var light=new GameObject("Sun").AddComponent<Light>();light.type=LightType.Directional;light.intensity=1.25f;light.color=new Color(1,.93f,.81f);light.shadows=LightShadows.Soft;light.shadowStrength=.7f;light.transform.rotation=Quaternion.Euler(48,-35,0);RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.48f,.64f,.75f);RenderSettings.ambientEquatorColor=new Color(.3f,.39f,.43f);RenderSettings.ambientGroundColor=new Color(.17f,.22f,.24f);
-            foreach(var p in new[]{new Vector3(-800,0,-580),new Vector3(800,0,580),new Vector3(0,0,550),new Vector3(0,0,-550),new Vector3(-370,0,480),new Vector3(370,0,-480)})
+            foreach(var p in new[]{new Vector3(-800,0,-580),new Vector3(800,0,580),AirfieldPosition,new Vector3(0,0,-550),new Vector3(-370,0,480),new Vector3(370,0,-480)})
             {
-                rocks.Add(new RockIsland{center=p,radius=65});
-                CreateIslandVisual(p,65,rocks.Count);
+                bool airfieldIsland=p==AirfieldPosition;
+                rocks.Add(new RockIsland{center=p,radius=airfieldIsland?160:65});
+                if(airfieldIsland)CreateAirfieldIsland(p);else CreateIslandVisual(p,65,rocks.Count);
             }
-            foreach(var p in new[]{new Vector3(-430,0,-430),new Vector3(430,0,430),new Vector3(-180,0,100),new Vector3(180,0,-100),new Vector3(-650,0,250),new Vector3(650,0,-250)})
+            foreach(var p in new[]{new Vector3(-430,0,-430),new Vector3(430,0,430),new Vector3(-300,0,0),new Vector3(180,0,-100),new Vector3(-650,0,250),new Vector3(650,0,-250)})
             {
                 var field=new OreField{position=p};field.root=new GameObject("Floating ore field");ore.Add(field);
                 CreateResourceVisual(field,ore.Count);
@@ -46,9 +47,9 @@ namespace Breakwater.Skirmish
         {
             var root=new GameObject(Names[(int)kind]);root.transform.position=position;
             var a=root.AddComponent<RTSActor>();a.game=this;a.team=team;a.kind=kind;a.goal=position;a.rally=ClearPoint(position+Vector3.right*(team==0?130:-130),18);
-            float[] hull={1800,600,850,1100,650,750,650,260,210,280,340,440,650};
-            a.maxHp=a.hp=hull[(int)kind];a.radius=a.Building?30:kind==RTSKind.Battleship?12:kind==RTSKind.Harvester?10:8;
-            if(!a.Building){a.speed=kind==RTSKind.Harvester?28:kind==RTSKind.Corvette?42:kind==RTSKind.Frigate?34:kind==RTSKind.Destroyer?30:kind==RTSKind.Cruiser?24:18;}
+            float[] hull={1800,600,850,1100,650,750,650,260,210,280,340,440,650,850};
+            a.maxHp=a.hp=hull[(int)kind];a.radius=a.Building?30:kind==RTSKind.Carrier?16:kind==RTSKind.Battleship?12:kind==RTSKind.Harvester?10:8;
+            if(!a.Building){a.speed=kind==RTSKind.Carrier?16:kind==RTSKind.Harvester?28:kind==RTSKind.Corvette?42:kind==RTSKind.Frigate?34:kind==RTSKind.Destroyer?30:kind==RTSKind.Cruiser?24:18;}
             switch(kind)
             {
                 case RTSKind.Corvette:a.range=44;a.cooldown=.65f;a.damage=10;break;
@@ -56,11 +57,12 @@ namespace Breakwater.Skirmish
                 case RTSKind.Destroyer:a.range=72;a.cooldown=1.2f;a.damage=16;break;
                 case RTSKind.Cruiser:a.range=110;a.cooldown=3.5f;a.damage=52;break;
                 case RTSKind.Battleship:a.range=300;a.cooldown=5;a.damage=95;break;
+                case RTSKind.Carrier:a.range=320;a.cooldown=6;a.damage=150;break;
                 case RTSKind.Turret:a.range=200;a.cooldown=2;a.damage=32;break;
             }
-            string[] keys={"BW_Base_Headquarters","BW_Base_Power_Plant","BW_Base_Storage_Depot","BW_Base_Shipyard","BW_Base_Radar_Station","BW_Base_Communications_Center","BW_Base_Radar_Station","BW_Ship_Ironbay_Supply","BW_Ship_Tideglass_Corvette","BW_Ship_Seaglass_Patrol","BW_Ship_Deepcurrent_Destroyer","BW_Ship_Eclipse_Cruiser","BW_Ship_Obsidian_Battleship"};
+            string[] keys={"BW_Base_Headquarters","BW_Base_Power_Plant","BW_Base_Storage_Depot","BW_Base_Shipyard","BW_Base_Radar_Station","BW_Base_Communications_Center","BW_Base_Radar_Station","BW_Ship_Ironbay_Supply","BW_Ship_Tideglass_Corvette","BW_Ship_Seaglass_Patrol","BW_Ship_Deepcurrent_Destroyer","BW_Ship_Eclipse_Cruiser","BW_Ship_Obsidian_Battleship","BW_Ship_Horizon_Carrier"};
             var holder=new GameObject("Visual");holder.transform.SetParent(root.transform,false);a.visual=holder.transform;
-            float length=a.Building?48:kind==RTSKind.Battleship?34:kind==RTSKind.Cruiser?28:22;
+            float length=a.Building?48:kind==RTSKind.Carrier?44:kind==RTSKind.Battleship?34:kind==RTSKind.Cruiser?28:22;
             if(kind==RTSKind.Turret)CreateBatteryModel(a);
             else if(models.TryGetValue(keys[(int)kind],out var prefab))
             {
@@ -150,7 +152,7 @@ namespace Breakwater.Skirmish
             if(a.cargo>=120||a.order==RTSOrder.Return)
             {
                 RTSActor refinery=null;float best=float.MaxValue;
-                foreach(var b in actors)if(b.Alive&&b.team==a.team&&b.kind==RTSKind.Refinery){float d=Flat(a.transform.position,b.transform.position);if(d<best){best=d;refinery=b;}}
+                foreach(var b in actors)if(b.Operational&&b.team==a.team&&b.kind==RTSKind.Refinery){float d=Flat(a.transform.position,b.transform.position);if(d<best){best=d;refinery=b;}}
                 if(!refinery)return;
                 if(best<70){teams[a.team].credits+=a.cargo;a.cargo=0;a.order=RTSOrder.Harvest;}
                 else{a.order=RTSOrder.Return;MoveActor(a,refinery.transform.position,dt);}return;
@@ -167,11 +169,11 @@ namespace Breakwater.Skirmish
             if(Mathf.Abs(p.x)>Limit-70||Mathf.Abs(p.z)>Limit-70)return false;
             if(rocks.Exists(r=>Flat(r.center,p)<r.radius+42)||ore.Exists(f=>Flat(f.position,p)<80))return false;
             if(actors.Exists(a=>a.Alive&&Flat(a.transform.position,p)<a.radius+40))return false;
-            return actors.Exists(a=>a.Alive&&a.team==team&&a.Building&&Flat(a.transform.position,p)<230);
+            return actors.Exists(a=>a.Operational&&a.kind!=RTSKind.Airfield&&a.team==team&&a.Building&&Flat(a.transform.position,p)<230);
         }
         bool FindPlacement(int team,RTSKind kind,out Vector3 point)
         {
-            var bases=actors.FindAll(a=>a.Alive&&a.team==team&&a.Building);
+            var bases=actors.FindAll(a=>a.Operational&&a.kind!=RTSKind.Airfield&&a.team==team&&a.Building);
             foreach(var b in bases)for(int ring=0;ring<2;ring++)for(int i=0;i<24;i++)
             {
                 float angle=i*Mathf.PI/12;var p=b.transform.position+new Vector3(Mathf.Sin(angle),0,Mathf.Cos(angle))*(110+ring*80);
@@ -179,12 +181,9 @@ namespace Breakwater.Skirmish
             }
             point=Vector3.zero;return false;
         }
-        bool PlaceReady(int team,Vector3 point)
+        bool PlaceBuilding(int team,Vector3 point)
         {
-            var q=teams[team].build;if(q.Count==0||q[0].left>0||!Has(team,RTSKind.Headquarters)||!ValidPlacement(team,point))return false;
-            var kind=q[0].kind;var building=Spawn(kind,team,point);q.RemoveAt(0);
-            if(kind==RTSKind.Refinery&&ShipCount(team)<40&&FindLaunch(building,out var launch))Spawn(RTSKind.Harvester,team,launch);
-            return true;
+            return placing&&StartConstruction(team,placementKind,point);
         }
         bool FindLaunch(RTSActor building,out Vector3 point)
         {

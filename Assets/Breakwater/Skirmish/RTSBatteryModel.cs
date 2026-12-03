@@ -63,7 +63,7 @@ namespace Breakwater.Skirmish
 
         void TickBatteryVisuals(float dt)
         {
-            foreach(var actor in actors)if(actor.Alive&&actor.turretHead)
+            foreach(var actor in actors)if(actor.Operational&&actor.turretHead)
             {
                 var target=Powered(actor.team)?NearestEnemy(actor,actor.range):null;
                 if(target)

@@ -13,9 +13,13 @@ namespace Breakwater.Skirmish
         public Transform visual;
         public Transform turretHead,barrelAssembly,muzzle;
         public LineRenderer selection,rangeLine;
-        public bool repair;
+        public bool repair,airfieldGuard;
+        public float constructionLeft,constructionTotal;
+        public GameObject scaffold;
+        public bool Constructing=>constructionLeft>0;
+        public bool Operational=>Alive&&!Constructing;
         public bool Alive=>hp>0;
-        public bool Building=>kind<=RTSKind.Turret;
+        public bool Building=>kind<=RTSKind.Turret||kind==RTSKind.Airfield;
         public bool Armed=>damage>0;
     }
 }

@@ -50,8 +50,9 @@ namespace Breakwater.Skirmish
                 var radar=Fixture(RTSKind.Radar,0,Vector3.zero);
                 Verify(!CanSee(0,enemy),"unpowered radar has only local sight");
                 var power=Fixture(RTSKind.Power,0,Vector3.zero);
-                Verify(CanSee(0,enemy),"powered radar reveals distant ships");
-                enemy.transform.position=Vector3.right*451;
+                enemy.transform.position=Vector3.right*900;
+                Verify(CanSee(0,enemy),"powered radar reveals ships at doubled 900-unit radius");
+                enemy.transform.position=Vector3.right*901;
                 Verify(!CanSee(0,enemy),"radar sight has a finite radius");
                 enemy.transform.position=Vector3.right*400;power.hp=0;
                 Verify(!CanSee(0,enemy),"power loss removes extended radar sight");
@@ -67,19 +68,77 @@ namespace Breakwater.Skirmish
                 actors.Clear();actors.AddRange(saved);
             }
         }
+        void ValidateAirfieldCapture()
+        {
+            Verify(airfield&&airfield.team==-1&&VisionRange(airfield)==0&&actors.FindAll(a=>a.Alive&&a.airfieldGuard).Count==0,"airfield starts unclaimed without assigned defenders or vision");
+            var saved=actors.ToArray();actors.Clear();actors.Add(airfield);
+            var player=new GameObject("Capture player fixture").AddComponent<RTSActor>();
+            var enemy=new GameObject("Capture enemy fixture").AddComponent<RTSActor>();
+            player.kind=enemy.kind=RTSKind.Corvette;player.team=0;enemy.team=1;
+            player.hp=enemy.hp=100;player.damage=enemy.damage=10;
+            player.transform.position=AirfieldPosition+Vector3.right*210;
+            enemy.transform.position=AirfieldPosition+Vector3.right*500;
+            actors.Add(player);actors.Add(enemy);
+            try
+            {
+                TickAirfield(10);Verify(airfield.team==-1&&airfieldCapture>.4f,"capture requires sustained presence");
+                enemy.transform.position=AirfieldPosition+Vector3.left*210;
+                float progress=airfieldCapture;TickAirfield(30);
+                Verify(airfield.team==-1&&airfieldCapture==progress,"contested capture pauses");
+                enemy.transform.position=AirfieldPosition+Vector3.right*500;
+                TickAirfield(11);Verify(airfield.team==0&&VisionRange(airfield)==480,"player captures airfield and its vision");
+                player.transform.position=AirfieldPosition+Vector3.right*500;
+                enemy.transform.position=AirfieldPosition+Vector3.left*210;
+                TickAirfield(21);Verify(airfield.team==1,"enemy can recapture airfield");
+                CaptureAirfield(-1);TickAirfield(21);
+                Verify(airfield.team==1,"enemy can claim the neutral airfield first");
+                float health=airfield.hp;ApplyWeaponDamage(airfield,10000,Vector3.zero);
+                Verify(airfield.hp==health,"airfield remains a capturable objective rather than a destructible building");
+            }
+            finally
+            {
+                CaptureAirfield(-1);airfieldContested=false;
+                DestroyImmediate(player.gameObject);DestroyImmediate(enemy.gameObject);
+                actors.Clear();actors.AddRange(saved);
+            }
+        }
         public void ValidateSkirmish()
         {
             ValidateMovementArrival();
             ValidateVisionRules();
+            ValidateAirfieldCapture();
             difficulty=1;nextAttack=65;foreach(var team in teams)team.credits=1200;
             Verify(Count(0,RTSKind.Headquarters)==1&&Count(1,RTSKind.Headquarters)==1,"opposing command bases");
             Verify(teams[0].credits==teams[1].credits,"equal starting economies");
+            Verify(!Has(0,RTSKind.Radar)&&Locked(0,RTSKind.Tech)=="","tech center available without radar");
             Verify(!Queue(0,RTSKind.Battleship),"capital ships require infrastructure");
             int credits=teams[0].credits;
-            Verify(Queue(0,RTSKind.Shipyard)&&teams[0].credits==credits-Costs[(int)RTSKind.Shipyard],"construction deducts credits");
-            TickQueues(0,100);Verify(teams[0].build[0].left==0&&!Has(0,RTSKind.Shipyard),"completed structure waits for placement");
-            Verify(!PlaceReady(0,teams[1].home),"cannot place in opposing base");
-            Verify(FindPlacement(0,RTSKind.Shipyard,out var site)&&PlaceReady(0,site)&&Has(0,RTSKind.Shipyard),"legal placement creates destructible shipyard");
+            Verify(Queue(0,RTSKind.Shipyard)&&teams[0].credits==credits,"selecting a building enters placement without charging");
+            TickQueues(0,100);Verify(!Has(0,RTSKind.Shipyard),"no construction before placement");
+            Verify(!PlaceBuilding(0,teams[1].home),"cannot place in opposing base");
+            Verify(FindPlacement(0,RTSKind.Shipyard,out var site)&&PlaceBuilding(0,site)&&!Has(0,RTSKind.Shipyard),"placement creates an unfinished shipyard");
+            Verify(teams[0].credits==credits-Costs[(int)RTSKind.Shipyard],"placement charges building cost");
+            var yardSite=actors.Find(a=>a.team==0&&a.kind==RTSKind.Shipyard);
+            Verify(yardSite.Constructing&&Locked(0,RTSKind.Corvette)=="Shipyard required","unfinished shipyard cannot produce ships");
+            TickActor(yardSite,100);Verify(Has(0,RTSKind.Shipyard),"completed shipyard becomes operational");
+            Verify(FindPlacement(0,RTSKind.Power,out var cancelSite)&&StartConstruction(0,RTSKind.Power,cancelSite),"second construction site placed");
+            var pending=actors.Find(a=>a.team==0&&a.kind==RTSKind.Power&&a.Constructing);
+            int powerBefore=Power(0);TickActor(pending,2);int beforeRefund=teams[0].credits;
+            int refund=Mathf.FloorToInt(Costs[(int)pending.kind]*pending.constructionLeft/pending.constructionTotal);
+            CancelConstruction(pending);
+            Verify(Power(0)==powerBefore&&!pending.Alive&&teams[0].credits==beforeRefund+refund,"unfinished power provides no output and cancels with remaining-cost refund");
+            Verify(Locked(0,RTSKind.Carrier)=="Tech center required"&&!Queue(0,RTSKind.Carrier),"carrier locked without tech center");
+            var techFixture=new GameObject("Carrier tech requirement fixture").AddComponent<RTSActor>();
+            techFixture.kind=RTSKind.Tech;techFixture.team=0;techFixture.hp=100;actors.Add(techFixture);
+            int savedCredits=teams[0].credits;teams[0].credits=2000;
+            try
+            {
+                Verify(Queue(0,RTSKind.Carrier)&&teams[0].credits==2000-Costs[(int)RTSKind.Carrier],"tech center unlocks paid carrier production");
+                Cancel(0,teams[0].ships,0);
+                techFixture.hp=0;
+                Verify(Locked(0,RTSKind.Carrier)=="Tech center required","losing tech center locks new carriers");
+            }
+            finally {teams[0].credits=savedCredits;actors.Remove(techFixture);DestroyImmediate(techFixture.gameObject);}
             credits=teams[0].credits;Verify(Queue(0,RTSKind.Corvette),"ship production queued");
             Cancel(0,teams[0].ships,0);Verify(teams[0].credits==credits,"cancel returns paid credits");
             Verify(Queue(0,RTSKind.Corvette),"ship can be requeued");int before=Count(0,RTSKind.Corvette);
@@ -94,8 +153,8 @@ namespace Breakwater.Skirmish
             Verify(Queue(0,RTSKind.Frigate),"second ship queued");
             var power=actors.Find(a=>a.team==0&&a.kind==RTSKind.Power);power.hp=0;
             float left=teams[0].ships[0].left;TickQueues(0,2);Verify(Mathf.Approximately(teams[0].ships[0].left,left-1),"destroyed power slows production");power.hp=power.maxHp;
-            int enemyCredits=teams[1].credits;EnemyCommander();Verify(teams[1].build.Count>0&&teams[1].credits<enemyCredits,"enemy commander pays for its infrastructure");
-            TickQueues(1,100);Verify(Has(1,RTSKind.Shipyard),"enemy places completed shipyard");
+            int enemyCredits=teams[1].credits;EnemyCommander();Verify(actors.Exists(a=>a.team==1&&a.Constructing)&&teams[1].credits<enemyCredits,"enemy places and pays for its infrastructure");
+            foreach(var siteActor in actors.ToArray())if(siteActor.team==1&&siteActor.Constructing)TickActor(siteActor,100);Verify(Has(1,RTSKind.Shipyard),"enemy completes its placed shipyard");
             EnemyCommander();Verify(teams[1].ships.Count>0,"enemy produces reinforcements through its queue");
             var defender=actors.Find(a=>a.team==1&&a.kind==RTSKind.Corvette);
             produced.transform.position=teams[1].home+Vector3.right*100;EnemyCommander();Verify(defender.order==RTSOrder.Attack&&defender.target,"enemy responds to base attack");

@@ -9,14 +9,14 @@ namespace Breakwater.Skirmish
         void EnemyCommander()
         {
             var enemy=teams[1];var home=enemy.home;
-            var threats=actors.FindAll(a=>a.Alive&&a.team==0&&CanSee(1,a)&&actors.Exists(b=>b.Alive&&b.team==1&&b.Building&&Flat(a.transform.position,b.transform.position)<300));
-            var combat=actors.FindAll(a=>a.Alive&&a.team==1&&!a.Building&&a.Armed);
-            foreach(var a in actors)if(a.Alive&&a.team==1&&a.Building)a.repair=a.hp<a.maxHp*.7f&&enemy.credits>120;
+            var threats=actors.FindAll(a=>a.Alive&&a.team==0&&CanSee(1,a)&&actors.Exists(b=>b.Alive&&b.team==1&&b.Building&&b.kind!=RTSKind.Airfield&&Flat(a.transform.position,b.transform.position)<300));
+            var combat=actors.FindAll(a=>a.Alive&&a.team==1&&!a.Building&&a.Armed&&!a.airfieldGuard);
+            foreach(var a in actors)if(a.Operational&&a.team==1&&a.Building)a.repair=a.hp<a.maxHp*.7f&&enemy.credits>120;
             foreach(var a in combat)
             {
-                if(a.hp<a.maxHp*.25f&&Flat(a.transform.position,home)>160){a.order=RTSOrder.Return;var yard=actors.Find(y=>y.Alive&&y.team==1&&y.kind==RTSKind.Shipyard);a.goal=yard?yard.transform.position+Vector3.back*70:home;a.target=null;}
+                if(a.hp<a.maxHp*.25f&&Flat(a.transform.position,home)>160){a.order=RTSOrder.Return;var yard=actors.Find(y=>y.Operational&&y.team==1&&y.kind==RTSKind.Shipyard);a.goal=yard?yard.transform.position+Vector3.back*70:home;a.target=null;}
             }
-            if(enemy.build.Count==0&&Has(1,RTSKind.Headquarters))
+            if(!actors.Exists(a=>a.Alive&&a.team==1&&a.Constructing)&&Has(1,RTSKind.Headquarters))
             {
                 RTSKind? next=null;
                 if(!Has(1,RTSKind.Refinery))next=RTSKind.Refinery;
@@ -25,7 +25,7 @@ namespace Breakwater.Skirmish
                 else if(Count(1,RTSKind.Turret)<(threats.Count>0?3:1))next=RTSKind.Turret;
                 else if(Count(1,RTSKind.Refinery)<2&&elapsed>90)next=RTSKind.Refinery;
                 else if(!Has(1,RTSKind.Radar)&&combat.Count>=3)next=RTSKind.Radar;
-                else if(!Has(1,RTSKind.Tech)&&Has(1,RTSKind.Radar))next=RTSKind.Tech;
+                else if(!Has(1,RTSKind.Tech))next=RTSKind.Tech;
                 else if(Count(1,RTSKind.Refinery)<3&&enemy.credits>700)next=RTSKind.Refinery;
                 else if(Count(1,RTSKind.Turret)<3&&enemy.credits>700)next=RTSKind.Turret;
                 if(next.HasValue)Queue(1,next.Value);
@@ -35,7 +35,7 @@ namespace Breakwater.Skirmish
                 if(Count(1,RTSKind.Harvester)<Count(1,RTSKind.Refinery)&&!enemy.ships.Exists(j=>j.kind==RTSKind.Harvester))Queue(1,RTSKind.Harvester);
                 else
                 {
-                    RTSKind[] mix=Has(1,RTSKind.Tech)?new[]{RTSKind.Destroyer,RTSKind.Cruiser,RTSKind.Corvette,RTSKind.Battleship}:new[]{RTSKind.Corvette,RTSKind.Destroyer,RTSKind.Frigate};
+                    RTSKind[] mix=Has(1,RTSKind.Tech)?new[]{RTSKind.Destroyer,RTSKind.Cruiser,RTSKind.Corvette,RTSKind.Battleship,RTSKind.Carrier}:new[]{RTSKind.Corvette,RTSKind.Destroyer,RTSKind.Frigate};
                     if(Queue(1,mix[enemyMix%mix.Length]))enemyMix++;
                 }
             }
@@ -55,7 +55,7 @@ namespace Breakwater.Skirmish
             {
                 enemy.status="Launching attack group";nextAttack=elapsed+(difficulty==0?65:difficulty==2?30:45);
                 // The commander sends scouts toward the opposing base; targets are acquired locally in combat.
-                Vector3 objective=teams[0].home;
+                Vector3 objective=airfield&&airfield.team!=1?AirfieldPosition+Vector3.right*205:teams[0].home;
                 if(enemyMix%2==0)objective+=new Vector3(130,0,-80);
                 for(int i=0;i<available.Count;i++){available[i].order=RTSOrder.Assault;available[i].goal=objective+new Vector3(i%3*32,0,-i/3*32);available[i].target=null;}
             }
@@ -64,7 +64,7 @@ namespace Breakwater.Skirmish
             foreach(var a in combat)if(a.order==RTSOrder.Assault||a.order==RTSOrder.Hold)
             {
                 RTSActor target=null;float score=float.MaxValue;
-                foreach(var other in actors)if(other.Alive&&other.team==0&&CanSee(1,other)&&Flat(a.transform.position,other.transform.position)<280)
+                foreach(var other in actors)if(other.Alive&&other.kind!=RTSKind.Airfield&&other.team==0&&CanSee(1,other)&&Flat(a.transform.position,other.transform.position)<280)
                 {
                     float value=Flat(a.transform.position,other.transform.position)*(other.kind==RTSKind.Harvester?.5f:other.kind==RTSKind.Shipyard?.7f:1);
                     if(value<score){score=value;target=other;}
@@ -115,12 +115,12 @@ namespace Breakwater.Skirmish
             {
                 if(placing||attackMove||rallyMode){placing=attackMove=rallyMode=false;return;}
                 var hit=Pick();
-                if(selected.Count==1&&selected[0].kind==RTSKind.Shipyard){selected[0].rally=ClearPoint(Ground(Pointer),16);notice="Rally point set.";return;}
-                Order(Ground(Pointer),hit&&hit.team==1?hit:null);
+                if(selected.Count==1&&selected[0].Operational&&selected[0].kind==RTSKind.Shipyard){selected[0].rally=ClearPoint(Ground(Pointer),16);notice="Rally point set.";return;}
+                Order(Ground(Pointer),hit&&(hit.team==1||hit.kind==RTSKind.Airfield)?hit:null);
             }
             if(mouse.leftButton.wasPressedThisFrame&&world)
             {
-                if(placing){if(PlaceReady(0,Ground(Pointer))){placing=false;notice="Building deployed.";}else notice="Place on clear water near your base.";return;}
+                if(placing){if(PlaceBuilding(0,Ground(Pointer))){placing=false;notice="Construction started.";}else notice="Place on clear water near your base.";return;}
                 if(rallyMode){foreach(var a in selected)if(a.kind==RTSKind.Shipyard)a.rally=ClearPoint(Ground(Pointer),16);rallyMode=false;return;}
                 if(attackMove){Order(Ground(Pointer),null,true);attackMove=false;return;}
                 dragging=true;dragStart=Pointer;
@@ -141,12 +141,12 @@ namespace Breakwater.Skirmish
         {
             foreach(var a in actors)
             {
-                bool visible=a.Alive&&selected.Contains(a);a.selection.enabled=visible;a.rangeLine.enabled=visible&&(a.Armed||a.kind==RTSKind.Radar);
+                bool visible=a.Alive&&selected.Contains(a);a.selection.enabled=visible;a.rangeLine.enabled=visible&&a.Operational&&(a.Armed||a.kind==RTSKind.Radar);
                 if(!visible)continue;
                 for(int i=0;i<65;i++){float angle=i*Mathf.PI/32;var offset=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));a.selection.SetPosition(i,a.transform.position+offset*(a.radius+4)+Vector3.up);if(a.Armed||a.kind==RTSKind.Radar)a.rangeLine.SetPosition(i,a.transform.position+offset*(a.kind==RTSKind.Radar?VisionRange(a):a.range)+Vector3.up);}
             }
             placementGhost.SetActive(placing&&!ended&&OnBattlefield(Pointer));
-            if(placementGhost.activeSelf){var p=Ground(Pointer);placementGhost.transform.position=p+Vector3.up;placementGhost.GetComponent<Renderer>().sharedMaterial=ValidPlacement(0,p)?friendly:hostile;}
+            if(placementGhost.activeSelf){var p=Ground(Pointer);placementGhost.transform.position=p+Vector3.up;placementGhost.GetComponent<Renderer>().sharedMaterial=ValidPlacement(0,p)&&Locked(0,placementKind)==""?friendly:hostile;}
             bool marker=markedUnits.Exists(a=>a.Alive&&(a.order==RTSOrder.Attack||a.order==RTSOrder.Move||a.order==RTSOrder.Assault));
             if(markedTarget&&!CanSee(0,markedTarget))marker=false;
             orderMarker.enabled=marker&&!ended;

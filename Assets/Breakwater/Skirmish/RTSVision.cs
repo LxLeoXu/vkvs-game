@@ -12,12 +12,14 @@ namespace Breakwater.Skirmish
 
         public float VisionRange(RTSActor actor)
         {
-            if(actor.kind==RTSKind.Radar&&Powered(actor.team))return 450;
+            if(actor.Constructing)return 0;
+            if(actor.kind==RTSKind.Airfield)return actor.team<0?0:480;
+            if(actor.kind==RTSKind.Radar&&Powered(actor.team))return 900;
             return actor.Building?150:actor.kind==RTSKind.Harvester?110:180;
         }
         bool InVision(int team,Vector3 position)
         {
-            foreach(var source in actors)if(source.Alive&&source.team==team)
+            foreach(var source in actors)if(source.Operational&&source.team==team)
             {
                 var delta=source.transform.position-position;delta.y=0;
                 float radius=VisionRange(source);
@@ -50,7 +52,7 @@ namespace Breakwater.Skirmish
             }
             fogClock-=dt;if(fogClock>0||!fogTexture)return;fogClock=.15f;
             for(int i=0;i<fogPixels.Length;i++)fogPixels[i]=new Color32(5,12,22,175);
-            foreach(var source in actors)if(source.Alive&&source.team==0)
+            foreach(var source in actors)if(source.Operational&&source.team==0)
             {
                 float radius=VisionRange(source),cell=Limit*2/FogSize;
                 var p=source.transform.position;

@@ -60,6 +60,11 @@ namespace Breakwater.Skirmish
                 if(p.z<=0||!view.pixelRect.Contains(p))continue;
                 Rect r=new Rect(p.x-25,Screen.height-p.y,50,5);GUI.color=Color.black;GUI.DrawTexture(r,Texture2D.whiteTexture);
                 r.width*=a.hp/a.maxHp;GUI.color=a.team==0?new Color(.25f,.8f,.67f):new Color(.85f,.36f,.3f);GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=Color.white;
+                if(a.Constructing)
+                {
+                    var progress=new Rect(p.x-25,Screen.height-p.y+7,50,4);GUI.color=Color.black;GUI.DrawTexture(progress,Texture2D.whiteTexture);
+                    progress.width*=1-a.constructionLeft/a.constructionTotal;GUI.color=new Color(1,.7f,.2f);GUI.DrawTexture(progress,Texture2D.whiteTexture);GUI.color=Color.white;
+                }
                 if(selected.Contains(a))FitLabel(new Rect(p.x-55,Screen.height-p.y-24,150,22),Names[(int)a.kind],small);
             }
             if(dragging)
@@ -76,12 +81,13 @@ namespace Breakwater.Skirmish
             FitLabel(new Rect(1258,15,180,28),"SKIRMISH  "+Mathf.FloorToInt(elapsed/60).ToString("00")+":"+Mathf.FloorToInt(elapsed%60).ToString("00"),label);
             if(GUI.Button(new Rect(1450,10,132,34),"Menu [Esc]",button)){OpenMenu(MenuPage.Pause);return;}
             DrawRadar(new Rect(1268,74,312,202));
+            DrawAirfieldStatus();
             FitLabel(new Rect(1268,289,312,26),"PRODUCTION",title);
             buildTab=GUI.SelectionGrid(new Rect(1268,325,312,34),buildTab,new[]{"STRUCTURES","SHIPS"},2,button);
             GUILayout.BeginArea(new Rect(1268,373,312,470));sidebarScroll=GUILayout.BeginScrollView(sidebarScroll,false,true);
             GUILayout.BeginVertical(GUILayout.Width(286));
-            DrawQueue(buildTab==0?teams[0].build:teams[0].ships,buildTab==0);
-            int start=buildTab==0?1:7,end=buildTab==0?7:13;
+            if(buildTab==0)DrawConstructionSites();else DrawQueue(teams[0].ships);
+            int start=buildTab==0?1:7,end=buildTab==0?7:(int)RTSKind.Airfield;
             for(int i=start;i<end;i++)
             {
                 var kind=(RTSKind)i;string reason=Locked(0,kind);
@@ -93,25 +99,24 @@ namespace Breakwater.Skirmish
             DrawSelectionPanel();
             if(ended)DrawResult();
         }
-        void DrawQueue(System.Collections.Generic.List<RTSQueueItem> queue,bool buildings)
+        void DrawQueue(System.Collections.Generic.List<RTSQueueItem> queue)
         {
             if(queue.Count==0){GUILayout.Label("Queue empty",small);return;}
             var head=queue[0];GUILayout.Label(Names[(int)head.kind].ToUpperInvariant(),label);
-            GUILayout.Label(head.left<=0?(buildings?"READY - click Place, then choose a site":"READY - waiting for launch space"):"Building: "+Mathf.CeilToInt(head.left)+"s",small);
+            GUILayout.Label(head.left<=0?"READY - waiting for launch space":"Building: "+Mathf.CeilToInt(head.left)+"s",small);
             Rect progress=GUILayoutUtility.GetRect(100,7);GUI.DrawTexture(progress,card);progress.width*=1-head.left/head.total;GUI.DrawTexture(progress,gold);
-            if(buildings&&Button("Place completed structure",head.left<=0&&Has(0,RTSKind.Headquarters)&&!ended)){placing=true;attackMove=rallyMode=false;notice="Place on clear water near an existing building. Right-click cancels placement.";}
             for(int i=0;i<queue.Count;i++)
                 if(Button((i+1)+". "+Names[(int)queue[i].kind]+"  / Cancel",!ended)){Cancel(0,queue,i);break;}
             GUILayout.Space(10);
         }
         void DrawSelectionPanel()
         {
-            FitLabel(new Rect(18,738,1210,24),placing?"PLACE STRUCTURE: clear water within your construction radius.":attackMove?"ATTACK MOVE: left-click a destination.":rallyMode?"RALLY POINT: left-click water.":notice,label);
+            FitLabel(new Rect(18,738,1210,24),placing?"PLACE "+Names[(int)placementKind].ToUpperInvariant()+" / $"+Costs[(int)placementKind]:attackMove?"ATTACK MOVE: left-click a destination.":rallyMode?"RALLY POINT: left-click water.":notice,label);
             if(selected.Count==1)
             {
                 var a=selected[0];FitLabel(new Rect(18,770,365,27),Names[(int)a.kind].ToUpperInvariant(),title);
-                FitLabel(new Rect(18,800,365,24),"HULL "+Mathf.CeilToInt(a.hp)+" / "+a.maxHp+(a.kind==RTSKind.Harvester?"   CARGO "+a.cargo+" / 120":""),label);
-                FitLabel(new Rect(18,828,365,28),a.Building?(a.kind==RTSKind.Radar?"VISION "+VisionRange(a)+(Powered(a.team)?"":" / LOW POWER"):a.repair?"Repairing":""):"Order: "+a.order+(a.Armed?"   RANGE "+a.range:""),small);
+                FitLabel(new Rect(18,800,365,24),a.kind==RTSKind.Airfield?"STRIKE RANGE 480":"HULL "+Mathf.CeilToInt(a.hp)+" / "+a.maxHp+(a.kind==RTSKind.Harvester?"   CARGO "+a.cargo+" / 120":""),label);
+                FitLabel(new Rect(18,828,365,28),a.Constructing?"CONSTRUCTION "+Mathf.RoundToInt((1-a.constructionLeft/a.constructionTotal)*100)+"%":a.Building?(a.kind==RTSKind.Radar?"VISION "+VisionRange(a)+(Powered(a.team)?"":" / LOW POWER"):a.repair?"Repairing":""):"Order: "+a.order+(a.Armed?"   RANGE "+a.range:""),small);
             }
             else
             {
@@ -124,7 +129,13 @@ namespace Breakwater.Skirmish
             if(Button("Stop [X]",selected.Count>0&&!ended))StopOrders();
             if(Button("Base view")){focus=teams[0].home;zoom=240;}
             GUILayout.EndHorizontal();GUILayout.BeginHorizontal();
-            if(selected.Count==1&&selected[0].Building)
+            if(selected.Count==1&&selected[0].Constructing)
+            {
+                var site=selected[0];
+                int refund=Mathf.FloorToInt(Costs[(int)site.kind]*site.constructionLeft/site.constructionTotal);
+                if(Button("Cancel construction / $"+refund,!ended))CancelConstruction(site);
+            }
+            else if(selected.Count==1&&selected[0].Building&&selected[0].kind!=RTSKind.Airfield)
             {
                 var a=selected[0];if(Button(a.repair?"Stop repairs":"Repair ($1 / 10 HP)",!ended))a.repair=!a.repair;
                 if(a.kind==RTSKind.Shipyard&&Button("Set rally point",!ended))rallyMode=true;
@@ -144,12 +155,12 @@ namespace Breakwater.Skirmish
                 GUI.DrawTexture(new Rect(r.x+r.width*grid/6,r.y,1,r.height),Texture2D.whiteTexture);
                 GUI.DrawTexture(new Rect(r.x,r.y+r.height*grid/6,r.width,1),Texture2D.whiteTexture);
             }
-            foreach(var rock in rocks){var p=RadarPoint(rock.center,r);GUI.color=new Color(.28f,.38f,.28f);GUI.DrawTexture(new Rect(p.x-7,p.y-7,14,14),Texture2D.whiteTexture);}
+            foreach(var rock in rocks){var p=RadarPoint(rock.center,r);float width=rock.radius/Limit*r.width,height=rock.radius/Limit*r.height;GUI.color=new Color(.28f,.38f,.28f);GUI.DrawTexture(new Rect(p.x-width/2,p.y-height/2,width,height),Texture2D.whiteTexture);}
             foreach(var f in ore)if(f.remaining>0){var p=RadarPoint(f.position,r);GUI.color=new Color(.9f,.72f,.28f);GUI.DrawTexture(new Rect(p.x-3,p.y-3,6,6),Texture2D.whiteTexture);}
             GUI.color=Color.white;if(fogTexture)GUI.DrawTexture(r,fogTexture);
             foreach(var a in actors)if(CanSee(0,a))
             {
-                var p=RadarPoint(a.transform.position,r);GUI.color=a.team==0?new Color(.25f,.8f,.73f):new Color(.85f,.35f,.3f);float size=a.Building?6:3;GUI.DrawTexture(new Rect(p.x-size/2,p.y-size/2,size,size),Texture2D.whiteTexture);
+                var p=RadarPoint(a.transform.position,r);GUI.color=a.team<0?new Color(.65f,.68f,.7f):a.team==0?new Color(.25f,.8f,.73f):new Color(.85f,.35f,.3f);float size=a.Building?6:3;GUI.DrawTexture(new Rect(p.x-size/2,p.y-size/2,size,size),Texture2D.whiteTexture);
             }
             GUI.color=Color.white;var center=RadarPoint(focus,r);GUI.DrawTexture(new Rect(center.x-4,center.y-1,8,2),Texture2D.whiteTexture);GUI.DrawTexture(new Rect(center.x-1,center.y-4,2,8),Texture2D.whiteTexture);
             var ev=Event.current;
