@@ -13,6 +13,8 @@ namespace Breakwater.Combat
         public static bool LeftDown => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
         public static bool LeftUp => Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame;
         public static bool RightDown => Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame;
+        public static bool MiddleDown => Mouse.current != null && Mouse.current.middleButton.wasPressedThisFrame;
+        public static bool MiddleHeld => Mouse.current != null && Mouse.current.middleButton.isPressed;
         public static float Scroll => Mouse.current == null ? 0 : Mouse.current.scroll.ReadValue().y / 120;
         public static bool Shift => Held(Key.LeftShift) || Held(Key.RightShift);
         public static bool Ctrl => Held(Key.LeftCtrl) || Held(Key.RightCtrl);

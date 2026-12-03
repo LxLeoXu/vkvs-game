@@ -9,11 +9,13 @@ namespace Breakwater.Combat
     {
         public GameObject[] assets;
         public Shader oceanShader;
+        public bool campaignMode;
+        public float MapLimit => campaignMode ? 1620 : 210;
         [Header("Editable gameplay profiles")]
-        public UnitStats battleship=new UnitStats(ShipClass.Battleship,650,9,32,86,2.8f,42,10);
-        public UnitStats destroyer=new UnitStats(ShipClass.Destroyer,340,15,60,72,1.8f,22,7);
-        public UnitStats cruiser=new UnitStats(ShipClass.Cruiser,440,12,45,80,2.2f,30,8);
-        public UnitStats carrierStats=new UnitStats(ShipClass.Carrier,800,8,27,55,3,14,12);
+        public UnitStats battleship=new UnitStats(ShipClass.Battleship,650,9,32,300,5f,95,10);
+        public UnitStats destroyer=new UnitStats(ShipClass.Destroyer,340,15,60,72,1.2f,16,7);
+        public UnitStats cruiser=new UnitStats(ShipClass.Cruiser,440,12,45,110,3.5f,52,8);
+        public UnitStats carrierStats=new UnitStats(ShipClass.Carrier,800,8,27,340,6f,110,12);
         public UnitStats[] aircraftTypes={
             new UnitStats(ShipClass.Fighter,135,29,115,55,1.1f,13,3),
             new UnitStats(ShipClass.Fighter,100,36,140,50,.8f,10,3),
@@ -32,7 +34,7 @@ namespace Breakwater.Combat
         public bool PointerOnUI => CombatInput.Pointer.x>Screen.width*.77f || CombatInput.Pointer.y<Screen.height*.07f;
         readonly Dictionary<int,List<CombatUnit>> controlGroups=new Dictionary<int,List<CombatUnit>>();
         readonly Dictionary<string,GameObject> models=new Dictionary<string,GameObject>();
-        Material friendlyMat,enemyMat,selectionMat,beamMat;
+        Material friendlyMat,enemyMat,enemyHullMat,selectionMat,beamMat;
         Vector2 dragStart;
         bool selecting;
         InputAction selectionAction;
@@ -56,12 +58,13 @@ namespace Breakwater.Combat
         {
             foreach(var a in assets)if(a)models[a.name]=a;
             friendlyMat=Material("Friendly",new Color(.1f,.6f,.75f));enemyMat=Material("Enemy",new Color(.9f,.22f,.1f));
+            enemyHullMat=Material("Enemy hull",new Color(.43f,.36f,.35f));
             selectionMat=Material("Selection",new Color(.2f,1,.7f));beamMat=Material("Pulse",new Color(1,.7f,.2f));
-            var sea=GameObject.CreatePrimitive(PrimitiveType.Plane);sea.name="Combat ocean";sea.transform.localScale=Vector3.one*120;sea.transform.position=Vector3.down*.4f;
+            var sea=GameObject.CreatePrimitive(PrimitiveType.Plane);sea.name="Combat ocean";sea.transform.localScale=Vector3.one*(campaignMode?1100:120);sea.transform.position=Vector3.down*.4f;
             sea.GetComponent<Renderer>().sharedMaterial=oceanShader?new Material(oceanShader):Material("Water",new Color(.03f,.16f,.21f));Destroy(sea.GetComponent<Collider>());
             var sun=new GameObject("Battle sunlight").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.3f;sun.transform.rotation=Quaternion.Euler(48,-30,0);sun.shadows=LightShadows.Soft;
             RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.55f,.65f,.7f);RenderSettings.ambientEquatorColor=new Color(.25f,.3f,.35f);
-            var camera=new GameObject("Combat camera").AddComponent<Camera>();camera.orthographic=true;camera.orthographicSize=175;camera.nearClipPlane=.3f;camera.farClipPlane=1000;camera.rect=new Rect(0,.07f,.77f,.93f);camera.gameObject.AddComponent<AudioListener>();
+            var camera=new GameObject("Combat camera").AddComponent<Camera>();camera.orthographic=true;camera.orthographicSize=175;camera.nearClipPlane=.3f;camera.farClipPlane=campaignMode?8000:1000;camera.rect=new Rect(0,.07f,.77f,.93f);camera.gameObject.AddComponent<AudioListener>();
             cameraRig=camera.gameObject.AddComponent<CombatCameraManager>();cameraRig.game=this;cameraRig.view=camera;
             camera.transform.rotation=Quaternion.Euler(53,20,0);camera.transform.position=-camera.transform.forward*400;
             Spawn("Vanguard", "BW_Ship_Obsidian_Battleship", battleship,new Vector3(0,0,-65),false,29);
@@ -83,10 +86,13 @@ namespace Breakwater.Combat
                 carrier.Assign(squad);
             }
             alpha=carrier.squadrons[0];activeSquad=alpha;
+            if(campaignMode) StartCampaign();
+            else {
             Spawn("Raider One","BW_Ship_Neonwake_Cruiser",cruiser,new Vector3(-45,0,140),true,26);
             Spawn("Raider Two","BW_Ship_Deepcurrent_Destroyer",destroyer,new Vector3(55,0,165),true,23);
             var boundary=Line("Battlefield boundary",friendlyMat,.35f,5);
             boundary.SetPositions(new[]{new Vector3(-210,0,-210),new Vector3(-210,0,210),new Vector3(210,0,210),new Vector3(210,0,-210),new Vector3(-210,0,-210)});
+            }
             Application.targetFrameRate=60;
         }
         Material Material(string name,Color color)
@@ -107,11 +113,24 @@ namespace Breakwater.Combat
                     Bounds b=rs[0].bounds;foreach(var r in rs)b.Encapsulate(r.bounds);
                     float scale=length/Mathf.Max(.1f,b.size.z);model.transform.localScale*=scale;
                     model.transform.localPosition=new Vector3(position.x-b.center.x,position.y-b.min.y,position.z-b.center.z)*scale;
-                    if(enemy){var block=new MaterialPropertyBlock();block.SetColor("_BaseColor",new Color(.7f,.23f,.15f));foreach(var r in rs)r.SetPropertyBlock(block);}
+                    if(enemy)foreach(var r in rs)
+                    {
+                        var materials=r.sharedMaterials;
+                        for(int i=0;i<materials.Length;i++)
+                        {
+                            var material=materials[i];if(!material)continue;
+                            string property=material.HasProperty("_BaseColor")?"_BaseColor":material.HasProperty("_Color")?"_Color":null;
+                            if(property==null)continue;
+                            var original=material.GetColor(property);
+                            var tint=Color.Lerp(original,new Color(.7f,.23f,.15f,original.a),.15f);
+                            var block=new MaterialPropertyBlock();r.GetPropertyBlock(block,i);
+                            block.SetColor(property,tint);r.SetPropertyBlock(block,i);
+                        }
+                    }
                 }
                 root.transform.rotation=heading;foreach(var c in model.GetComponentsInChildren<Collider>())c.enabled=false;
             }
-            else {var cube=GameObject.CreatePrimitive(PrimitiveType.Cube);cube.transform.SetParent(holder.transform,false);cube.transform.localScale=new Vector3(length*.3f,3,length);cube.GetComponent<Renderer>().sharedMaterial=enemy?enemyMat:friendlyMat;Destroy(cube.GetComponent<Collider>());}
+            else {var cube=GameObject.CreatePrimitive(PrimitiveType.Cube);cube.transform.SetParent(holder.transform,false);cube.transform.localScale=new Vector3(length*.3f,3,length);cube.GetComponent<Renderer>().sharedMaterial=enemy?enemyHullMat:friendlyMat;Destroy(cube.GetComponent<Collider>());}
             var collider=root.AddComponent<BoxCollider>();collider.center=new Vector3(0,3,0);collider.size=new Vector3(Mathf.Max(8,length*.5f),8,length);
             u.ring=Line(title+" selection",selectionMat,.45f,49);u.ring.transform.SetParent(root.transform,false);u.ring.useWorldSpace=false;
             for(int i=0;i<49;i++){float a=i*Mathf.PI*2/48;u.ring.SetPosition(i,new Vector3(Mathf.Cos(a)*(stats.radius+3),.4f,Mathf.Sin(a)*(stats.radius+3)));}u.ring.enabled=false;
@@ -123,8 +142,14 @@ namespace Breakwater.Combat
         {var line=Line("Arcade pulse",from.enemy?enemyMat:beamMat,.5f,2);line.SetPosition(0,from.transform.position+Vector3.up*4);line.SetPosition(1,to.transform.position+Vector3.up*3);Destroy(line.gameObject,.16f);}
         public CombatUnit NearestEnemy(CombatUnit source,float range)
         {
-            CombatUnit best=null;float distance=range;
-            foreach(var u in units)if(u.Alive&&!u.Docked&&u.enemy!=source.enemy){float d=CombatUnit.FlatDistance(source.transform.position,u.transform.position);if(d<distance){best=u;distance=d;}}
+            CombatUnit best=null;float distance=float.MaxValue;
+            foreach(var u in units)if(u.Alive&&!u.Docked&&u.enemy!=source.enemy)
+            {
+                float d=CombatUnit.FlatDistance(source.transform.position,u.transform.position);
+                if(d>range)continue;
+                float priority=d*(source.stats.type==ShipClass.Frigate&&u.Air?.45f:1);
+                if(priority<distance){best=u;distance=priority;}
+            }
             return best;
         }
         public void DestroyUnit(CombatUnit unit)
@@ -132,20 +157,46 @@ namespace Breakwater.Combat
             if(controlled==unit)EnterRTS();
             bool wasSelected=selection.Remove(unit);unit.gameObject.SetActive(false);
             if(wasSelected&&unit.squadron&&unit.squadron.Leader)Select(unit.squadron.Leader,true);
-            notice=unit.name+" destroyed.";
+            notice=unit.DisplayName+" destroyed.";
+            if(campaignMode && unit.enemy){campaign.supplies+=45;campaign.alloy+=20;}
             if(unit==carrier.unit)foreach(var squad in carrier.squadrons)if(squad.Docked)foreach(var aircraft in squad.aircraft)aircraft.health=0;
         }
         void Update()
         {
             HandleInput();
             foreach(var squad in carrier.squadrons)squad.Tick();
+            if(campaignMode) TickIslandGuards();
             foreach(var u in units)u.Tick(Time.deltaTime);
+            UpdateMoveMarkers();
+            if(campaignMode) TickCampaign();
             selection.RemoveAll(u=>!u||!u.Alive);
-            foreach(var u in units)if(u.ring)u.ring.enabled=u.Alive&&!u.Docked&&IsSelected(u);
+            foreach(var u in units)
+            {
+                bool selected=u.Alive&&!u.Docked&&IsSelected(u);
+                if(u.ring)u.ring.enabled=selected;
+                UpdateRangeRing(u,selected&&!u.enemy&&!u.Air);
+            }
+        }
+        void UpdateRangeRing(CombatUnit unit,bool visible)
+        {
+            if(!visible){if(unit.rangeRing)unit.rangeRing.enabled=false;return;}
+            if(!unit.rangeRing)
+            {
+                unit.rangeRing=Line("Firing range",friendlyMat,.6f,97);
+                unit.rangeRing.transform.SetParent(unit.transform,false);
+                unit.rangeRing.useWorldSpace=false;
+            }
+            unit.rangeRing.enabled=true;
+            unit.rangeRing.startWidth=unit.rangeRing.endWidth=Mathf.Clamp(View.orthographicSize*.003f,.4f,2.5f);
+            for(int i=0;i<97;i++)
+            {
+                float angle=i*Mathf.PI*2/96;
+                unit.rangeRing.SetPosition(i,new Vector3(Mathf.Cos(angle)*unit.stats.range,.7f,Mathf.Sin(angle)*unit.stats.range));
+            }
         }
         bool IsSelected(CombatUnit u)=>selection.Contains(u)||(u.squadron&&selection.Exists(x=>x.squadron==u.squadron));
         CombatUnit Pick()
-        {var ray=View.ScreenPointToRay(CombatInput.Pointer);return Physics.Raycast(ray,out var hit,1000)?hit.collider.GetComponentInParent<CombatUnit>():null;}
+        {var ray=View.ScreenPointToRay(CombatInput.Pointer);return Physics.Raycast(ray,out var hit,View.farClipPlane)?hit.collider.GetComponentInParent<CombatUnit>():null;}
         public void Select(CombatUnit u,bool additive=false)
         {
             if(!additive)selection.Clear();
@@ -175,6 +226,9 @@ namespace Breakwater.Combat
         {
             bool pressed=pressQueued,released=releaseQueued;
             pressQueued=releaseQueued=false;
+            if(campaignMode&&HandleRallyInput(pressed))return;
+            if(campaignMode&&!controlled&&CombatInput.Down(Key.Q))pendingCommand="Attack move";
+            if(campaignMode&&!controlled&&CombatInput.Down(Key.X))StopSelected();
             if(CombatInput.Down(Key.Space))EnterRTS();
             if(CombatInput.Down(Key.F))EnterDirect();
             if(CombatInput.Down(Key.Escape)){pendingCommand="";selecting=false;}
@@ -193,7 +247,7 @@ namespace Breakwater.Combat
                 {
                     var hit=Pick();var point=cameraRig.Ground(CombatInput.Pointer);
                     if(pendingCommand=="Attack") {if(hit&&hit.enemy){Issue(UnitOrder.Attacking,point,hit);pendingCommand="";}else notice="Click an enemy unit.";}
-                    else {Issue(pendingCommand=="Patrol"?UnitOrder.Patrol:pendingCommand=="Defend"?UnitOrder.Defending:UnitOrder.Moving,point);pendingCommand="";}
+                    else {Issue(pendingCommand=="Attack move"?UnitOrder.Assault:pendingCommand=="Patrol"?UnitOrder.Patrol:pendingCommand=="Defend"?UnitOrder.Defending:UnitOrder.Moving,point);pendingCommand="";}
                 }
                 else {dragStart=pressPosition;selecting=true;}
             }
@@ -210,7 +264,11 @@ namespace Breakwater.Combat
                 }
             }
             if(CombatInput.RightDown&&!PointerOnUI)
-            {pendingCommand="";var hit=Pick();Issue(hit&&hit.enemy?UnitOrder.Attacking:UnitOrder.Moving,cameraRig.Ground(CombatInput.Pointer),hit&&hit.enemy?hit:null);}
+            {
+                pendingCommand="";var hit=Pick();
+                if(campaignMode&&!selection.Exists(u=>u.Alive&&!u.Docked))SelectFleet();
+                Issue(hit&&hit.enemy?UnitOrder.Attacking:UnitOrder.Moving,cameraRig.Ground(CombatInput.Pointer),hit&&hit.enemy?hit:null);
+            }
         }
         public static Vector3 FormationOffset(int index,int count,int style)
         {
@@ -221,12 +279,19 @@ namespace Breakwater.Combat
         }
         public void Issue(UnitOrder order,Vector3 point,CombatUnit target=null)
         {
+            if(controlled)return;
+            var commanded=new List<CombatUnit>();
             for(int i=0;i<selection.Count;i++)
             {
-                var u=selection[i];Vector3 goal=point+FormationOffset(i,selection.Count,formation);goal.x=Mathf.Clamp(goal.x,-195,195);goal.z=Mathf.Clamp(goal.z,-195,195);
+                var u=selection[i];if(!u||!u.Alive||u.Docked)continue;
+                Vector3 goal=point+FormationOffset(i,selection.Count,formation);goal.x=Mathf.Clamp(goal.x,-MapLimit+15,MapLimit-15);goal.z=Mathf.Clamp(goal.z,-MapLimit+15,MapLimit-15);
+                if(campaignMode&&!u.Air)goal=ClearLand(goal,u.stats.radius);
                 if(u.squadron)u.squadron.Command(order,goal,target);else u.Command(order,goal,target);
+                commanded.Add(u);
             }
-            notice=order+" order sent to "+selection.Count+" selection(s).";
+            if(commanded.Count==0){notice="Select an active unit first.";return;}
+            SetMoveMarkers(order,commanded);
+            notice=order+" order sent to "+commanded.Count+" selection(s).";
         }
         public bool ChangeAircraftType(int index)
         {

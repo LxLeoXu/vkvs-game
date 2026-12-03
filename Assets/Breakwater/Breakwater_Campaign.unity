@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1001}
+  - component: {fileID: 1002}
+  m_Layer: 0
+  m_Name: IslandCampaignSystems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a407928719ed47fc93e3e2de119a0001, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  campaignMode: 1
+  assets:
+  - {fileID: 6692950569494118388, guid: accd2ec9608fe694886a3b74abab13a8, type: 3}
+  - {fileID: 8383859960018323697, guid: 01b081b3aea65f1448290fbae4096a09, type: 3}
+  - {fileID: 5841653691712276556, guid: c7c55945a53c5dd4c949979d8cce59a1, type: 3}
+  - {fileID: 3516657131843216473, guid: 8c7e2bf42641cf14bbaaf1ed171bbc3e, type: 3}
+  - {fileID: 8116778613755486323, guid: 1e008f2c911530a4b89cfaa8b0145099, type: 3}
+  - {fileID: 1366741982883230822, guid: 405d1c0722ed151448a927d382b00290, type: 3}
+  - {fileID: 5553152611475105594, guid: 188d8cdefbc60c247809e921e2ec5168, type: 3}
+  - {fileID: 4688527415492297389, guid: 6b183e3ddd1e65c41b519e3356a41c4e, type: 3}
+  - {fileID: 2824319135650390413, guid: b4e41a4f99a54be40bde2dcb0e4ce5c5, type: 3}
+  - {fileID: 712419422228228065, guid: 5879c00a7ae27554e9baeae4402a2446, type: 3}
+  - {fileID: 8492174285880849289, guid: c6ac81ac81bdd6b44aac0759febb3b75, type: 3}
+  - {fileID: 2007411705076437561, guid: 9219225df116c3a48952878f62df1dc5, type: 3}
+  - {fileID: 1853914816904964995, guid: 87164c5c1bfee4f4993c992904509bf2, type: 3}
+  - {fileID: 1358531950286952383, guid: 3d43eb6f7982f0d44a04ac94b40f6075, type: 3}
+  - {fileID: 8512676497706301466, guid: 07a5d4ca6bfa5ba488abd7f6ac108038, type: 3}
+  - {fileID: 7702608567910220992, guid: 2fb07fada08e7db438dceaeca77fa78c, type: 3}
+  - {fileID: 7980881222668846839, guid: ac817ff1c3867c047a748738c252d093, type: 3}
+  - {fileID: 5590756032744925944, guid: 0f86ac290c914074dbee379dddd80c4b, type: 3}
+  - {fileID: 7808245709188452416, guid: d5b4384834622c2448be824986fe3838, type: 3}
+  - {fileID: 9044309656772611326, guid: 31acbaffddc84064292bd8b7f1301626, type: 3}
+  - {fileID: 7386647563913345001, guid: 0695ecadeaa66e441a93584b09af120a, type: 3}
+  - {fileID: 5409512061530232736, guid: 318ef3d0ff8d10e408e1ce5b1278b3df, type: 3}
+  - {fileID: 8658175766348320216, guid: 0909e425551c57e4b9b605d29f8875e4, type: 3}
+  - {fileID: 5700520127675175996, guid: 9ff9f29eec4dcfb499092bd22c1af0e5, type: 3}
+  - {fileID: 3949640024741626766, guid: 4d2375f79debc1b4197437c10d0a513f, type: 3}
+  - {fileID: 6642004367049011279, guid: 71ea80aa4aca5904493c84803f4935af, type: 3}
+  - {fileID: 5112280447901012624, guid: 35b664b3e34848e42ae0e13c39728c06, type: 3}
+  - {fileID: 909070808150786217, guid: e3cce316e275f7841a1cea7589b1ec49, type: 3}
+  - {fileID: 2922663790326573677, guid: 86684f854124f4b40a4a60f51e1f4058, type: 3}
+  - {fileID: 5430157056788594202, guid: 4fa9538d780411a47994d3b633f81292, type: 3}
+  - {fileID: 2048389405572449929, guid: 18e385f9a504c09499913c85b8c35cd3, type: 3}
+  oceanShader: {fileID: 4800000, guid: e5eb991cb1a94438bf2218c01a7a8001, type: 3}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1001}
+
+
+

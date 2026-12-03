@@ -1,0 +1,28 @@
+.command-screen { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(5, 14, 23, 0.96); align-items: center; justify-content: center; color: rgb(224, 234, 239); font-size: 18px; }
+.menu-shell { flex-direction: row; width: 1180px; max-width: 94%; height: 760px; max-height: 94%; border-top-width: 2px; border-top-color: rgb(91, 205, 194); background-color: rgb(11, 25, 37); }
+.brand-panel { justify-content: center; width: 48%; padding: 45px; background-color: rgb(14, 34, 46); overflow: hidden; }
+.wordmark { font-size: 76px; -unity-font-style: bold; letter-spacing: 9px; color: rgb(238, 241, 233); margin-left: -5px; }
+.sea-chart { height: 168px; margin-top: 32px; border-top-width: 1px; border-bottom-width: 1px; border-top-color: rgb(37, 73, 85); border-bottom-color: rgb(37, 73, 85); }
+.chart-line { position: absolute; left: 0; right: 0; height: 1px; background-color: rgb(28, 57, 70); }
+.chart-vertical { position: absolute; top: 0; bottom: 0; width: 1px; background-color: rgb(28, 57, 70); }
+.chart-island { position: absolute; width: 32px; height: 19px; background-color: rgb(60, 106, 111); border-top-left-radius: 20px; border-bottom-right-radius: 16px; border-top-right-radius: 5px; border-bottom-left-radius: 8px; rotate: -25deg; }
+.menu-panel { flex-grow: 1; flex-basis: 0; min-width: 0; padding: 42px; }
+.page-title { font-size: 30px; -unity-font-style: bold; margin-bottom: 10px; white-space: normal; }
+.muted { font-size: 14px; color: rgb(142, 165, 178); white-space: normal; margin-bottom: 15px; }
+.menu-scroll { flex-grow: 1; margin-top: 16px; }
+.command-button { min-height: 52px; flex-shrink: 0; margin: 0 0 10px 0; padding: 12px 18px; background-color: rgb(21, 43, 58); color: rgb(221, 233, 239); border-width: 1px; border-color: rgb(42, 69, 84); border-radius: 4px; -unity-text-align: middle-left; font-size: 17px; white-space: normal; transition-duration: 0.12s; transition-property: background-color, border-color; }
+.command-button:hover { background-color: rgb(31, 65, 78); border-color: rgb(99, 202, 193); }
+.command-button:focus { border-color: rgb(231, 193, 122); }
+.command-button:active { background-color: rgb(57, 109, 116); }
+.command-button.primary, .command-button.chosen { background-color: rgb(88, 189, 178); color: rgb(6, 25, 33); border-color: rgb(115, 223, 208); -unity-font-style: bold; }
+.command-button.primary:hover, .command-button.chosen:hover { background-color: rgb(123, 218, 204); }
+.command-button.quiet { background-color: transparent; color: rgb(146, 169, 182); }
+.choice-row { flex-direction: row; margin-bottom: 2px; }
+.choice-row .command-button { flex-grow: 1; flex-basis: 0; min-width: 0; margin-right: 6px; -unity-text-align: middle-center; padding-left: 5px; padding-right: 5px; }
+.field-label { font-size: 13px; color: rgb(193, 210, 221); margin-top: 8px; margin-bottom: 9px; white-space: normal; }
+.warning { color: rgb(224, 184, 116); font-size: 13px; white-space: normal; margin: 6px 0 16px 0; }
+.command-slider { min-height: 28px; margin-bottom: 12px; }
+.command-slider .unity-base-slider__tracker { height: 4px; background-color: rgb(40, 67, 82); }
+.command-slider .unity-base-slider__dragger { background-color: rgb(101, 209, 195); border-width: 0; width: 16px; height: 16px; border-radius: 8px; }
+.command-toggle { margin: 8px 0 18px 0; min-height: 28px; color: rgb(193, 210, 221); font-size: 15px; }
+.command-toggle .unity-base-field__label { min-width: 270px; }

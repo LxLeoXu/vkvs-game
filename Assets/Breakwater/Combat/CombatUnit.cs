@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Breakwater.Combat
 {
-    public enum UnitOrder { Idle, Moving, Following, Attacking, Defending, Returning, Patrol, Docked }
+    public enum UnitOrder { Idle, Moving, Following, Attacking, Defending, Returning, Patrol, Docked, Assault }
     public enum ShipClass { Corvette, Frigate, Destroyer, Cruiser, Battleship, Carrier, Fighter }
 
     [Serializable]
@@ -19,6 +19,7 @@ namespace Breakwater.Combat
     {
         public UnitStats stats;
         public bool enemy;
+        public bool islandGuard, purchased;
         public float health;
         public UnitOrder order;
         public Vector3 destination, patrolOrigin;
@@ -27,9 +28,11 @@ namespace Breakwater.Combat
         public SquadronController squadron;
         public Transform visual;
         public CombatGameManager game;
-        public LineRenderer ring;
+        public LineRenderer ring, rangeRing;
         public bool Alive => health > 0;
+        public string DisplayName => stats.type.ToString();
         public bool Air => stats.type == ShipClass.Fighter;
+        public float MoveSpeed => stats.speed * (Air ? 1f : 2f);
         public bool Docked => order == UnitOrder.Docked;
         public bool Direct => game.controlled == this;
         public float Altitude => Air ? 15 : 0;
@@ -47,8 +50,8 @@ namespace Breakwater.Combat
             if (Direct)
             {
                 Vector2 axis = CombatInput.Axis;
-                float speed = axis.y * stats.speed;
-                if (Air) { throttle = Mathf.Clamp(throttle + axis.y * dt * .4f, .35f, 1); speed = throttle * stats.speed; }
+                float speed = axis.y * MoveSpeed;
+                if (Air) { throttle = Mathf.Clamp(throttle + axis.y * dt * .4f, .35f, 1); speed = throttle * MoveSpeed; }
                 transform.Rotate(0, axis.x * stats.turnSpeed * dt, 0);
                 Advance(transform.forward * speed * dt);
                 if (visual && Air) visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.Euler(0, 0, -axis.x * 25), dt * 6);
@@ -56,7 +59,7 @@ namespace Breakwater.Combat
                 return;
             }
             if (visual && Air) visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.identity, dt * 4);
-            if (enemy && (order == UnitOrder.Idle || order == UnitOrder.Defending))
+            if (enemy && !islandGuard && (order == UnitOrder.Idle || order == UnitOrder.Defending))
             {
                 var found = game.NearestEnemy(this, 155);
                 if (found) { target = found; order = UnitOrder.Attacking; }
@@ -65,6 +68,10 @@ namespace Breakwater.Combat
             bool moving = false;
             switch (order)
             {
+                case UnitOrder.Assault:
+                    var contact=game.NearestEnemy(this,stats.range);
+                    if(contact)Fire(contact);else moving=true;
+                    break;
                 case UnitOrder.Moving:
                 case UnitOrder.Returning: moving = true; break;
                 case UnitOrder.Patrol:
@@ -92,14 +99,14 @@ namespace Breakwater.Combat
                 float distance = FlatDistance(transform.position, goal);
                 if (distance > 2)
                 {
-                    Vector3 delta = goal - transform.position; delta.y = 0;
+                    Vector3 delta = (game.campaignMode && !Air ? game.SteerAroundLand(this,goal) : goal) - transform.position; delta.y = 0;
                     var rotation = Quaternion.LookRotation(delta);
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, rotation, stats.turnSpeed * dt);
                     float alignment = Mathf.Clamp01(Vector3.Dot(transform.forward, delta.normalized));
-                    float speed = Mathf.Min(stats.speed * Mathf.Max(.15f, alignment), distance / Mathf.Max(dt, .001f));
+                    float speed = Mathf.Min(MoveSpeed * Mathf.Max(.15f, alignment), distance / Mathf.Max(dt, .001f));
                     Advance(transform.forward * speed * dt);
                 }
-                else if (order == UnitOrder.Moving) order = UnitOrder.Idle;
+                else if (order == UnitOrder.Moving || order == UnitOrder.Assault) order = UnitOrder.Idle;
             }
             if (order == UnitOrder.Idle || order == UnitOrder.Moving || order == UnitOrder.Following)
             { var threat = game.NearestEnemy(this, stats.range); if (threat) Fire(threat); }
@@ -120,7 +127,8 @@ namespace Breakwater.Combat
                     p += away.normalized * (limit - distance) * .5f;
                 }
             }
-            p.x = Mathf.Clamp(p.x, -210, 210); p.z = Mathf.Clamp(p.z, -210, 210); p.y = Altitude;
+            if(game.campaignMode&&!Air)p=game.ClearLand(p,stats.radius);
+            p.x = Mathf.Clamp(p.x, -game.MapLimit, game.MapLimit); p.z = Mathf.Clamp(p.z, -game.MapLimit, game.MapLimit); p.y = Altitude;
             transform.position = p;
         }
         public void Fire(CombatUnit victim)
