@@ -13,7 +13,7 @@ namespace Breakwater.Skirmish
         public float VisionRange(RTSActor actor)
         {
             if(actor.Constructing)return 0;
-            if(actor.kind==RTSKind.Airfield)return actor.team<0?0:480;
+            if(actor.kind==RTSKind.Airfield)return actor.team<0?0:AirfieldRange;
             if(actor.kind==RTSKind.Radar&&Powered(actor.team))return 900;
             return actor.Building?150:actor.kind==RTSKind.Harvester?110:180;
         }

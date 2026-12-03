@@ -9,6 +9,7 @@ namespace Breakwater.Skirmish
         void EnemyCommander()
         {
             var enemy=teams[1];var home=enemy.home;
+            BuyEnemyAirfieldPatrol();
             var threats=actors.FindAll(a=>a.Alive&&a.team==0&&CanSee(1,a)&&actors.Exists(b=>b.Alive&&b.team==1&&b.Building&&b.kind!=RTSKind.Airfield&&Flat(a.transform.position,b.transform.position)<300));
             var combat=actors.FindAll(a=>a.Alive&&a.team==1&&!a.Building&&a.Armed&&!a.airfieldGuard);
             foreach(var a in actors)if(a.Operational&&a.team==1&&a.Building)a.repair=a.hp<a.maxHp*.7f&&enemy.credits>120;
@@ -55,8 +56,9 @@ namespace Breakwater.Skirmish
             {
                 enemy.status="Launching attack group";nextAttack=elapsed+(difficulty==0?65:difficulty==2?30:45);
                 // The commander sends scouts toward the opposing base; targets are acquired locally in combat.
-                Vector3 objective=airfield&&airfield.team!=1?AirfieldPosition+Vector3.right*205:teams[0].home;
-                if(enemyMix%2==0)objective+=new Vector3(130,0,-80);
+                bool captureAirfield=airfield&&airfield.team!=1;
+                Vector3 objective=captureAirfield?AirfieldPosition+Vector3.right*105:teams[0].home;
+                if(!captureAirfield&&enemyMix%2==0)objective+=new Vector3(130,0,-80);
                 for(int i=0;i<available.Count;i++){available[i].order=RTSOrder.Assault;available[i].goal=objective+new Vector3(i%3*32,0,-i/3*32);available[i].target=null;}
             }
             else enemy.status="Harvesting and reinforcing";

@@ -10,7 +10,7 @@ namespace Breakwater.Skirmish
             public GameObject root;
             public Vector3 position;
             public float age,lifetime;
-            public bool alwaysVisible,building;
+            public bool alwaysVisible,building,aircraft;
             public Transform wreck;
             public Vector3 wreckScale;
             public LineRenderer ripple;
@@ -35,6 +35,7 @@ namespace Breakwater.Skirmish
             if(target.Alive)return;
             target.gameObject.SetActive(false);selected.Remove(target);
             if(target.team==0)notice=Names[(int)target.kind]+" destroyed!";
+            if(target.kind==RTSKind.PatrolPlane)RemoveDestroyedPatrol(target);
         }
 
         void AddEffectPiece(CombatEffect effect,string name,PrimitiveType shape,Vector3 origin,Vector3 scale,Vector3 velocity,Material material,float life,float delay=0,float gravity=0,bool smoke=false)
@@ -55,7 +56,7 @@ namespace Breakwater.Skirmish
             }
             // Bound transient geometry during large fleet battles.
             if(combatEffects.Count>=48){Destroy(combatEffects[0].root);combatEffects.RemoveAt(0);}
-            var effect=new CombatEffect{root=new GameObject(destroyed?"Destruction":"Impact"),position=target.transform.position,lifetime=destroyed?5:1.5f,alwaysVisible=target.team==0||target.Building,building=target.Building};
+            var effect=new CombatEffect{root=new GameObject(destroyed?"Destruction":"Impact"),position=target.transform.position,lifetime=destroyed?5:1.5f,alwaysVisible=target.team==0||target.Building,building=target.Building,aircraft=target.kind==RTSKind.PatrolPlane};
             effect.root.transform.position=effect.position;combatEffects.Add(effect);
             float size=destroyed?(target.Building?14:Mathf.Max(8,target.radius)):Mathf.Clamp(Mathf.Sqrt(damage)*.6f,1.5f,5);
             var offset=destroyed?Vector3.up*6:(origin-target.transform.position).normalized*Mathf.Min(target.radius*.5f,8)+Vector3.up*5;
@@ -76,6 +77,7 @@ namespace Breakwater.Skirmish
             effect.wreck.localPosition=Vector3.zero;effect.wreck.localRotation=target.transform.rotation;
             effect.wreckScale=effect.wreck.localScale;
             foreach(var collider in effect.wreck.GetComponentsInChildren<Collider>())collider.enabled=false;
+            if(effect.aircraft)return;
             effect.ripple=NewLine(target.Building?"Collapse splash":"Sinking wake",foamVisual,1,65);
             effect.ripple.transform.SetParent(effect.root.transform,false);effect.ripple.useWorldSpace=false;
         }
@@ -100,7 +102,7 @@ namespace Breakwater.Skirmish
                 if(effect.wreck)
                 {
                     float t=Mathf.Clamp01(effect.age/4);
-                    effect.wreck.localPosition=Vector3.down*(effect.building?20:14)*t;
+                    effect.wreck.localPosition=Vector3.down*(effect.aircraft?8*effect.age*effect.age:(effect.building?20:14)*t);
                     if(effect.building)effect.wreck.localScale=new Vector3(effect.wreckScale.x,effect.wreckScale.y*(1-t*.9f),effect.wreckScale.z);
                     else effect.wreck.Rotate(new Vector3(3,0,11)*dt,Space.Self);
                 }

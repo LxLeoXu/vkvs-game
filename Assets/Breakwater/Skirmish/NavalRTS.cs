@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace Breakwater.Skirmish
 {
-    public enum RTSKind { Headquarters,Power,Refinery,Shipyard,Radar,Tech,Turret,Harvester,Corvette,Frigate,Destroyer,Cruiser,Battleship,Carrier,Airfield }
+    public enum RTSKind { Headquarters,Power,Refinery,Shipyard,Radar,Tech,Turret,Harvester,Corvette,Frigate,Destroyer,Cruiser,Battleship,Carrier,Airfield,PatrolPlane }
     public enum RTSOrder { Hold,Move,Attack,Assault,Harvest,Return }
     [Serializable] public sealed class RTSQueueItem
     {
@@ -24,9 +24,7 @@ namespace Breakwater.Skirmish
     {
         public GameObject[] assets;
         public Shader oceanShader;
-        // Spread map landmarks apart while keeping buildings and local base layouts unchanged.
-        public const float MapSpacing=1.5f;
-        public const float Limit=900*MapSpacing;
+        public const float Limit=900;
         public readonly List<RTSActor> actors=new List<RTSActor>();
         public readonly List<RTSActor> selected=new List<RTSActor>();
         public readonly RTSTeam[] teams={new RTSTeam(),new RTSTeam()};
@@ -48,10 +46,10 @@ namespace Breakwater.Skirmish
         RTSKind placementKind;
         int buildTab;
         Vector2 sidebarScroll;
-        public static readonly string[] Names={"Construction yard","Power plant","Refinery","Shipyard","Radar station","Tech center","Coastal battery","Harvester","Corvette","Frigate","Destroyer","Cruiser","Battleship","Aircraft carrier","Airfield"};
+        public static readonly string[] Names={"Construction yard","Power plant","Refinery","Shipyard","Radar station","Tech center","Coastal battery","Harvester","Corvette","Frigate","Destroyer","Cruiser","Battleship","Aircraft carrier","Airfield","Patrol plane"};
         public static readonly int[] Costs={0,150,300,350,250,450,220,250,150,220,280,420,650,900,0};
         public static readonly float[] Times={0,10,18,20,15,25,15,15,9,12,16,24,32,45,0};
-        public static readonly string[] Roles={"Builds and places base structures","Generates 100 power","Receives cargo; includes a harvester","Produces ships and sets rally points","Reveals 900 range while powered","Unlocks cruisers, battleships and carriers","Powered defensive gun","Collects ore and delivers credits","Fast close-range raider","Rapid-fire escort","Versatile combat ship","Heavy escort","Long-range heavy hitter","Launches aircraft strikes","Capturable long-range air support"};
+        public static readonly string[] Roles={"Builds and places base structures","Generates 100 power","Receives cargo; includes a harvester","Produces ships and sets rally points","Reveals 900 range while powered","Unlocks cruisers, battleships and carriers","Powered defensive gun","Collects ore and delivers credits","Fast close-range raider","Rapid-fire escort","Versatile combat ship","Heavy escort","Long-range heavy hitter","Launches aircraft strikes","Capture to buy aircraft that patrol the airfield zone"};
         Vector2 Pointer=>Mouse.current==null?Vector2.zero:Mouse.current.position.ReadValue();
         bool Down(Key key)=>Keyboard.current!=null&&Keyboard.current[key].wasPressedThisFrame;
         bool Held(Key key)=>Keyboard.current!=null&&Keyboard.current[key].isPressed;
@@ -97,7 +95,7 @@ namespace Breakwater.Skirmish
             LoadMenuSettings();
             foreach(var asset in assets)if(asset)models[asset.name]=asset;
             CreateWorld();
-            teams[0].home=new Vector3(-580,0,-230)*MapSpacing;teams[1].home=new Vector3(580,0,230)*MapSpacing;
+            teams[0].home=new Vector3(-580,0,-230);teams[1].home=new Vector3(580,0,230);
             for(int t=0;t<2;t++)
             {
                 var h=teams[t].home;float sign=t==0?1:-1;
@@ -180,7 +178,7 @@ namespace Breakwater.Skirmish
             var threat=a.Armed?NearestEnemy(a,a.range):null;
             if(a.Building)
             {
-                if((a.kind==RTSKind.Airfield||a.kind==RTSKind.Turret&&Powered(a.team))&&threat)Shoot(a,threat);
+                if((a.kind==RTSKind.Turret&&Powered(a.team))&&threat)Shoot(a,threat);
                 return;
             }
             Vector3 goal=a.goal;bool move=a.order==RTSOrder.Move||a.order==RTSOrder.Assault||a.order==RTSOrder.Return;
@@ -201,18 +199,25 @@ namespace Breakwater.Skirmish
                 float value=d+(other.Building?15:0);
                 if(d<=radius&&value<score){score=value;best=other;}
             }
+            foreach(var patrol in airfieldPatrols)
+            {
+                var other=patrol.actor;
+                if(!CanSee(a.team,other)||other.team==a.team)continue;
+                float d=Flat(a.transform.position,other.transform.position);
+                if(d<=radius&&d<score){score=d;best=other;}
+            }
             return best;
         }
         void Shoot(RTSActor a,RTSActor target)
         {
-            if(a.team<0||target.kind==RTSKind.Airfield||a.shotClock>0||!CanSee(a.team,target)||Flat(a.transform.position,target.transform.position)>a.range)return;
-            if(a.kind==RTSKind.Carrier||a.kind==RTSKind.Airfield){LaunchCarrierStrike(a,target);return;}
+            if(!target||!target.Alive||target.team==a.team||a.kind==RTSKind.Airfield||a.team<0||target.kind==RTSKind.Airfield||a.shotClock>0||!CanSee(a.team,target)||Flat(a.transform.position,target.transform.position)>a.range)return;
+            if(a.kind==RTSKind.Carrier){LaunchCarrierStrike(a,target);return;}
             a.shotClock=a.cooldown;
             if(a.turretHead){var aim=target.transform.position-a.transform.position;aim.y=0;if(aim.sqrMagnitude>.01f)a.turretHead.rotation=Quaternion.LookRotation(aim);}
             if(CanSee(0,a)&&CanSee(0,target))
             {
             var pulse=NewLine("Weapon pulse",a.team==0?beam:hostile,.9f,2);
-            pulse.SetPositions(new[]{a.muzzle?a.muzzle.position:a.transform.position+Vector3.up*7,target.transform.position+Vector3.up*7});Destroy(pulse.gameObject,.12f);
+            pulse.SetPositions(new[]{a.muzzle?a.muzzle.position:a.transform.position+Vector3.up*7,target.transform.position+Vector3.up*(target.kind==RTSKind.PatrolPlane?0:7)});Destroy(pulse.gameObject,.12f);
             }
             ApplyWeaponDamage(target,a.damage,a.transform.position);
         }
@@ -220,7 +225,7 @@ namespace Breakwater.Skirmish
         static float Flat(Vector3 a,Vector3 b){a.y=b.y=0;return Vector3.Distance(a,b);}
         void Select(RTSActor a,bool additive=false)
         {
-            if(!additive)selected.Clear();if(a&&a.team==0&&a.Alive&&!selected.Contains(a))selected.Add(a);
+            if(!additive)selected.Clear();if(a&&a.kind!=RTSKind.PatrolPlane&&a.team==0&&a.Alive&&!selected.Contains(a))selected.Add(a);
         }
         void AllCombat(){selected.Clear();selected.AddRange(actors.FindAll(a=>a.Alive&&a.team==0&&!a.Building&&a.Armed));}
         void Order(Vector3 point,RTSActor target=null,bool assault=false)

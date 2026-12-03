@@ -67,6 +67,7 @@ namespace Breakwater.Skirmish
                 }
                 if(selected.Contains(a))FitLabel(new Rect(p.x-55,Screen.height-p.y-24,150,22),Names[(int)a.kind],small);
             }
+            DrawPatrolHealth();
             if(dragging)
             {
                 var r=Rect.MinMaxRect(Mathf.Min(Pointer.x,dragStart.x),Screen.height-Mathf.Max(Pointer.y,dragStart.y),Mathf.Max(Pointer.x,dragStart.x),Screen.height-Mathf.Min(Pointer.y,dragStart.y));
@@ -86,7 +87,7 @@ namespace Breakwater.Skirmish
             buildTab=GUI.SelectionGrid(new Rect(1268,325,312,34),buildTab,new[]{"STRUCTURES","SHIPS"},2,button);
             GUILayout.BeginArea(new Rect(1268,373,312,470));sidebarScroll=GUILayout.BeginScrollView(sidebarScroll,false,true);
             GUILayout.BeginVertical(GUILayout.Width(286));
-            if(buildTab==0)DrawConstructionSites();else DrawQueue(teams[0].ships);
+            if(buildTab==0)DrawConstructionSites();else {DrawAirfieldProduction();DrawQueue(teams[0].ships);}
             int start=buildTab==0?1:7,end=buildTab==0?7:(int)RTSKind.Airfield;
             for(int i=start;i<end;i++)
             {
@@ -115,7 +116,7 @@ namespace Breakwater.Skirmish
             if(selected.Count==1)
             {
                 var a=selected[0];FitLabel(new Rect(18,770,365,27),Names[(int)a.kind].ToUpperInvariant(),title);
-                FitLabel(new Rect(18,800,365,24),a.kind==RTSKind.Airfield?"STRIKE RANGE 480":"HULL "+Mathf.CeilToInt(a.hp)+" / "+a.maxHp+(a.kind==RTSKind.Harvester?"   CARGO "+a.cargo+" / 120":""),label);
+                FitLabel(new Rect(18,800,365,24),a.kind==RTSKind.Airfield?"PATROL RANGE "+AirfieldRange+" / PLANES "+airfieldPatrols.Count+" / "+AirfieldPlaneLimit:"HULL "+Mathf.CeilToInt(a.hp)+" / "+a.maxHp+(a.kind==RTSKind.Harvester?"   CARGO "+a.cargo+" / 120":""),label);
                 FitLabel(new Rect(18,828,365,28),a.Constructing?"CONSTRUCTION "+Mathf.RoundToInt((1-a.constructionLeft/a.constructionTotal)*100)+"%":a.Building?(a.kind==RTSKind.Radar?"VISION "+VisionRange(a)+(Powered(a.team)?"":" / LOW POWER"):a.repair?"Repairing":""):"Order: "+a.order+(a.Armed?"   RANGE "+a.range:""),small);
             }
             else
@@ -134,6 +135,10 @@ namespace Breakwater.Skirmish
                 var site=selected[0];
                 int refund=Mathf.FloorToInt(Costs[(int)site.kind]*site.constructionLeft/site.constructionTotal);
                 if(Button("Cancel construction / $"+refund,!ended))CancelConstruction(site);
+            }
+            else if(selected.Count==1&&selected[0].kind==RTSKind.Airfield)
+            {
+                if(Button("Buy patrol plane / $"+AirfieldPlaneCost,AirfieldPlaneLocked(0)==""))BuyAirfieldPlane(0);
             }
             else if(selected.Count==1&&selected[0].Building&&selected[0].kind!=RTSKind.Airfield)
             {
